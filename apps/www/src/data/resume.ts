@@ -27,6 +27,16 @@ export const resume = {
       url: "https://jev-mbti.vercel.app",
     },
     {
+      name: "noai",
+      description: "a chrome extension that takes ai slop channels out of your youtube feed.",
+      url: "https://noai.eslee.io",
+    },
+    {
+      name: "even",
+      description: "split shared costs with friends and see who owes whom.",
+      url: "https://even.eslee.io",
+    },
+    {
       name: "lunch",
       description: "a slot machine for deciding where to eat.",
       url: "https://lunch.eslee.io",
