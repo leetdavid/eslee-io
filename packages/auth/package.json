@@ -12,6 +12,10 @@
       "types": "./dist/client.d.ts",
       "default": "./src/client.ts"
     },
+    "./options": {
+      "types": "./dist/options.d.ts",
+      "default": "./src/options.ts"
+    },
     "./env": "./src/env.ts"
   },
   "license": "MIT",
