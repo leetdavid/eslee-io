@@ -1,7 +1,10 @@
 export const siteConfig = {
   name: "David E. S. Lee",
-  description: "general purpose software engineer.",
-  domain: "eslee.io",
+  title: "David E. S. Lee | Software Engineer",
+  description:
+    "David E. S. Lee is a software engineer and head of product at bilby.ai. Projects, experience and writing on software, machine learning and design.",
+  // eslee.io redirects here, so this is the address search engines should keep.
+  url: "https://www.eslee.io",
   links: {
     github: "https://github.com/leetdavid",
     linkedin: "https://www.linkedin.com/in/leetdavid/",

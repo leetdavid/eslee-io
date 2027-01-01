@@ -7,8 +7,11 @@ import { ThemeProvider } from "@/components/theme-provider";
 import { TRPCReactProvider } from "@/trpc/react";
 
 export const metadata: Metadata = {
-  title: "eslee - photography",
-  description: "A collection of captured moments",
+  metadataBase: new URL("https://photography.eslee.io"),
+  title: "Photography by David E. S. Lee",
+  description:
+    "Photographs by David E. S. Lee from Japan, Korea, Hawaii and elsewhere, each with the camera, lens and settings behind it.",
+  alternates: { canonical: "./" },
   icons: [{ rel: "icon", url: "/favicon.ico" }],
 };
 

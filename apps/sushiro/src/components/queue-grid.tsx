@@ -115,6 +115,7 @@ export function QueueGrid() {
       staleSince={feed.error && feed.data ? feed.loadedAt : null}
       updatedAt={feed.loadedAt}
     >
+      <h1 className="sr-only">{text.mapLabel}</h1>
       <div className="home">
         {status === "ready" && snapshot ? (
           <>

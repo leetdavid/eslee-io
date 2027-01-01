@@ -20,6 +20,8 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   return {
     title: `Printed ${result.label}`,
     description: `This globe was most likely printed ${result.label}, ${result.sure}% sure. Date yours in about a dozen questions.`,
+    // Anyone can make a result, so search engines keep to the pages about the site itself.
+    robots: { index: false },
   };
 }
 

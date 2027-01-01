@@ -25,9 +25,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title: post.title,
     description: post.excerpt,
-    alternates: { canonical: url },
     openGraph: {
+      authors: post.authors.flatMap(({ name }) => name ?? []),
       description: post.excerpt,
+      modifiedTime: post.updatedAt,
+      publishedTime: post.publishedAt ?? undefined,
+      siteName: "David E. S. Lee - Blog",
       title: post.title,
       type: "article",
       url,
@@ -48,9 +51,32 @@ export default async function PostPage({ params }: PageProps) {
   if (!post) notFound();
 
   const headings = getTableOfContents(post.content);
+  const url = `https://blog.eslee.io/blog/${post.slug}`;
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    headline: post.title,
+    description: post.excerpt,
+    image: `${url}/opengraph-image`,
+    datePublished: post.publishedAt ?? undefined,
+    dateModified: post.updatedAt,
+    // Visitors can't read user records, so a post without readable authors names the blog's owner.
+    author: (post.authors.length > 0
+      ? post.authors
+      : [{ name: "David E. S. Lee", website: "https://www.eslee.io" }]
+    ).map(({ name, website }) => ({ "@type": "Person", name, url: website ?? undefined })),
+    mainEntityOfPage: url,
+  };
 
   return (
     <main className="mx-auto min-h-svh max-w-6xl px-5 sm:px-8">
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: the "<" escape keeps post text inside the script tag
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replaceAll("<", "\\u003c"),
+        }}
+      />
       <SiteHeader />
       <article className="grid gap-12 py-14 xl:grid-cols-[minmax(0,44rem)_12rem] xl:justify-center xl:py-24">
         <div>

@@ -60,9 +60,21 @@ const BAND = [
 ];
 const pct = (y: number) => `${((y - 1805) / (2026 - 1805)) * 100}%`;
 
+const website = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "Date a Globe",
+  url: "https://dateaglobe.eslee.io",
+};
+
 export default function StartPage() {
   return (
     <main className="app">
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD built from our own constants
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(website) }}
+      />
       <header className="flex h-[74px] items-center justify-between pt-3">
         <Brand />
         <a href="#how" className="text-[13px] text-muted underline underline-offset-[3px]">
@@ -77,6 +89,7 @@ export default function StartPage() {
           </span>{" "}
           <span style={{ fontFamily: "var(--font-old-standard)", fontWeight: 700 }}>old is</span>
         </span>
+        {/* The space keeps the two lines apart when the heading is read as plain text. */}{" "}
         <span className="block font-semibold text-[54px]">
           <span style={{ fontFamily: "var(--font-jost)", fontWeight: 700 }}>that</span> globe?
         </span>

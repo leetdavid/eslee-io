@@ -14,7 +14,16 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { slug } = await params;
   const tag = await getTagBySlug(slug);
 
-  return tag ? { title: tag.name, description: `Technical writing about ${tag.name}.` } : {};
+  if (!tag) return {};
+
+  const posts = await getPostsByTag(tag);
+
+  return {
+    title: tag.name,
+    description: `Technical writing about ${tag.name} by David E. S. Lee.`,
+    // A topic without posts is an empty page, so search engines skip it until it has one.
+    robots: posts.length > 0 ? undefined : { index: false },
+  };
 }
 
 export default async function TagPage({ params }: PageProps) {

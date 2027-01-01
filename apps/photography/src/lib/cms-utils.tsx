@@ -1,4 +1,3 @@
-"use client";
 import { env } from "@/env";
 
 export function getImageUrl(url?: string | null) {

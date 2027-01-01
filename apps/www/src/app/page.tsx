@@ -2,9 +2,40 @@ import Markdown from "react-markdown";
 import { siteConfig } from "@/config/site";
 import { resume } from "@/data/resume";
 
+const [currentJob] = resume.experience;
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", name: siteConfig.name, alternateName: "eslee.io", url: siteConfig.url },
+    {
+      "@type": "ProfilePage",
+      url: siteConfig.url,
+      mainEntity: {
+        "@type": "Person",
+        name: siteConfig.name,
+        url: siteConfig.url,
+        jobTitle: currentJob?.role,
+        worksFor: { "@type": "Organization", name: currentJob?.company, url: currentJob?.url },
+        alumniOf: resume.education.map(({ school, url }) => ({
+          "@type": "CollegeOrUniversity",
+          name: school,
+          url,
+        })),
+        knowsAbout: resume.skills,
+        sameAs: [siteConfig.links.github, siteConfig.links.linkedin],
+      },
+    },
+  ],
+};
+
 export default function Home() {
   return (
     <main className="mx-auto flex min-h-screen max-w-3xl flex-col gap-16 px-4 py-8 lowercase selection:bg-black selection:text-white md:py-16 dark:selection:bg-white dark:selection:text-black">
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD built from our own constants
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+      />
       {/* Header */}
       <header className="flex items-baseline justify-end">
         <nav className="flex gap-4">
@@ -47,7 +78,7 @@ export default function Home() {
 
       {/* Projects */}
       <section>
-        <h3 className="mb-6 font-bold text-muted-foreground text-sm">projects</h3>
+        <h2 className="mb-6 font-bold text-muted-foreground text-sm">projects</h2>
         <ul className="flex flex-col border-border border-t">
           {resume.projects.map((project) => (
             <li key={project.url}>
@@ -76,7 +107,7 @@ export default function Home() {
 
       {/* Experience */}
       <section>
-        <h3 className="mb-6 font-bold text-muted-foreground text-sm">experience</h3>
+        <h2 className="mb-6 font-bold text-muted-foreground text-sm">experience</h2>
         <ul className="flex flex-col border-border border-t">
           {resume.experience.map((job) => (
             <li key={`${job.company}-${job.start}`} className="group">
@@ -114,7 +145,7 @@ export default function Home() {
 
       {/* Education */}
       <section>
-        <h3 className="mb-6 font-bold text-muted-foreground text-sm">education</h3>
+        <h2 className="mb-6 font-bold text-muted-foreground text-sm">education</h2>
         <ul className="flex flex-col border-border border-t">
           {resume.education.map((edu) => (
             <li key={edu.school}>
@@ -147,7 +178,7 @@ export default function Home() {
 
       {/* Skills */}
       <section>
-        <h3 className="mb-4 font-bold text-muted-foreground text-sm">skills</h3>
+        <h2 className="mb-4 font-bold text-muted-foreground text-sm">skills</h2>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
           {resume.skills.map((skill) => (
             <span key={skill} className="font-medium text-sm">
