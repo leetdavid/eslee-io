@@ -26,7 +26,10 @@ export const metadata: Metadata = {
     default: "David E. S. Lee - Blog",
     template: "%s - David E. S. Lee",
   },
-  description: "Technical writing by David E. S. Lee.",
+  description:
+    "Technical writing by David E. S. Lee on software engineering, systems, and the work behind products that last.",
+  alternates: { canonical: "./", types: { "application/rss+xml": "/rss.xml" } },
+  openGraph: { siteName: "David E. S. Lee - Blog", type: "website", url: "./" },
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {

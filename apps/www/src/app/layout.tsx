@@ -16,12 +16,14 @@ const fontMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteConfig.url),
   title: {
-    default: siteConfig.name,
+    default: siteConfig.title,
     template: `%s | ${siteConfig.name}`,
   },
   description: siteConfig.description,
-  icons: [{ rel: "icon", url: "/favicon.ico" }],
+  alternates: { canonical: "./" },
+  openGraph: { siteName: siteConfig.name, type: "website", url: "./" },
 };
 
 export default function RootLayout({

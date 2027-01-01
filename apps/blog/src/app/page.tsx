@@ -4,11 +4,23 @@ import { getPublishedPosts, getPublishedTags } from "@/server/posts";
 
 export const dynamic = "force-dynamic";
 
+const website = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: "David E. S. Lee - Blog",
+  url: "https://blog.eslee.io",
+};
+
 export default async function Home() {
   const [posts, tags] = await Promise.all([getPublishedPosts(), getPublishedTags()]);
 
   return (
     <main className="mx-auto min-h-svh max-w-5xl px-5 sm:px-8">
+      <script
+        type="application/ld+json"
+        // biome-ignore lint/security/noDangerouslySetInnerHtml: JSON-LD built from our own constants
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(website) }}
+      />
       <SiteHeader />
       <section className="py-16 sm:py-24">
         <p className="mb-5 font-mono text-muted-foreground text-sm">Technical notes</p>

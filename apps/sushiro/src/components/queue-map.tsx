@@ -82,6 +82,9 @@ export function QueueMap() {
       staleSince={feed.error && feed.data ? feed.loadedAt : null}
       updatedAt={feed.loadedAt}
     >
+      <h1 className="sr-only">
+        {text.mapLabel} · {text.map}
+      </h1>
       {status === "ready" && snapshot ? (
         <MapViewport language={language}>
           <Image

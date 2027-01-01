@@ -20,9 +20,12 @@ const fontMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "lunch — a slot machine for deciding where to eat",
-  description: "Spin the reel. Commit to the answer. Go eat.",
-  icons: [{ rel: "icon", url: "/favicon.ico" }],
+  metadataBase: new URL("https://lunch.eslee.io"),
+  title: "Lunch: a slot machine for deciding where to eat",
+  description:
+    "Can't decide where to eat? Add your lunch spots, spin the slot machine and go where it lands. Free, with no sign-up.",
+  alternates: { canonical: "./" },
+  openGraph: { siteName: "Lunch", type: "website", url: "./" },
 };
 
 export default function RootLayout({

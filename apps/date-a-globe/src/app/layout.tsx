@@ -44,10 +44,11 @@ const site =
 
 export const metadata: Metadata = {
   metadataBase: new URL(site),
-  title: { default: "Date a Globe", template: "%s · Date a Globe" },
+  title: { default: "Date a Globe: how old is your globe or map?", template: "%s · Date a Globe" },
   description:
-    "Answer yes, no or can't tell about what your globe shows, and find out when it was printed.",
-  openGraph: { siteName: "Date a Globe", type: "website" },
+    "Find out how old your globe or world map is. Answer yes, no or can't tell about what it shows, and get the years it was printed, from 1805 to today.",
+  alternates: { canonical: "./" },
+  openGraph: { siteName: "Date a Globe", type: "website", url: "./" },
 };
 
 export const viewport: Viewport = { themeColor: "#efeee9" };

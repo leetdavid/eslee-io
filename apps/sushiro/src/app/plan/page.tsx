@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { PlanView } from "@/components/plan-view";
 import { parseClock } from "@/lib/plan";
 
-export const metadata: Metadata = { title: "計劃用餐 | Sushiro HK" };
+export const metadata: Metadata = {
+  title: "計劃用餐 | Sushiro HK",
+  description:
+    "揀邊日同幾點，睇每間香港壽司郎分店平時要等幾耐。Plan a Sushiro Hong Kong meal around each branch's usual wait.",
+};
 
 // The weekday, the time and whether it is a ticket time or an eating time live in the URL so a plan can be bookmarked or shared.
 // `next` is the date meant when the weekday was picked for the week after today.

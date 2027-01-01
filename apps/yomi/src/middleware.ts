@@ -27,5 +27,8 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|api/auth).*)"],
+  // Crawlers and link previews have no session, so the files made for them skip the sign-in redirect.
+  matcher: [
+    "/((?!_next/static|_next/image|favicon.ico|icon$|opengraph-image$|robots.txt$|api/auth).*)",
+  ],
 };
