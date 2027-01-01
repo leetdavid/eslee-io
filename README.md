@@ -56,6 +56,10 @@ Payload CMS for content management.
 
 Minimal bilingual map of Sushiro Hong Kong queue status. It uses a Next.js-cached server route to retrieve Sushiro's store and queue data without exposing a browser-side CORS dependency.
 
+### even - [even.eslee.io](https://even.eslee.io)
+
+Splits costs between groups of people. It has its own PostgreSQL database and its own accounts. `apps/even/docs/deployment.md` has the steps to put it live and to run it locally.
+
 ### auth-proxy (unused)
 Nitro server that proxies OAuth requests in preview deployments.
 

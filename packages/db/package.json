@@ -27,6 +27,14 @@
     "./date-a-globe": {
       "types": "./dist/schema/date-a-globe.d.ts",
       "default": "./src/schema/date-a-globe.ts"
+    },
+    "./even": {
+      "types": "./dist/schema/even.d.ts",
+      "default": "./src/schema/even.ts"
+    },
+    "./auth-schema": {
+      "types": "./dist/schema/auth-schema.d.ts",
+      "default": "./src/schema/auth-schema.ts"
     }
   },
   "license": "MIT",

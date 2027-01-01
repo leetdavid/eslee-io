@@ -12,7 +12,7 @@ export const env = createEnv({
     GOOGLE_GENERATIVE_AI_API_KEY: z.string().min(1).optional(),
     OPENAI_API_KEY: z.string().min(1).optional(),
     OPENROUTER_API_KEY: z.string().min(1).optional(),
-    NODE_ENV: z.enum(["development", "production"]).optional(),
+    NODE_ENV: z.enum(["development", "production", "test"]).optional(),
   },
   experimental__runtimeEnv: {},
   skipValidation: !!process.env.CI || process.env.npm_lifecycle_event === "lint",

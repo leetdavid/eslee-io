@@ -1,0 +1,155 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* The names and values are the tokens on Doop's "even v2" page, without "even-". */
+:root {
+  color-scheme: light;
+  --ground: #eceeef;
+  --panel: #ffffff;
+  --sunk: #dfe3e5;
+  --line: #d0d5d8;
+  --edge: #7d868c;
+  --ink: #17191b;
+  --muted: #555c61;
+  --body: #ffd21f;
+  --groove: #e3b300;
+  --owed: #3c6300;
+  --owe: #ab2e0c;
+}
+
+.dark {
+  color-scheme: dark;
+  --ground: #15171a;
+  --panel: #1f2225;
+  --sunk: #2b2f33;
+  --line: #353a3f;
+  --edge: #737c83;
+  --ink: #f1f3f4;
+  --muted: #a6adb2;
+  --body: #f7ca1c;
+  --groove: #dcae00;
+  --owed: #c0dc55;
+  --owe: #ff9673;
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-panel: var(--panel);
+  --color-sunk: var(--sunk);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-body: var(--body);
+  --color-groove: var(--groove);
+  --color-print: #17191b;
+  --color-fluid: #c9e265;
+  --color-bubble: #f4fbd7;
+  --color-owed: var(--owed);
+  --color-owe: var(--owe);
+
+  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
+  --text-sm: 14px;
+  --text-sm--line-height: 1.4;
+  --text-base: 16px;
+  --text-base--line-height: 1.4;
+  --text-lg: 20px;
+  --text-lg--line-height: 1.25;
+  --text-xl: 28px;
+  --text-xl--line-height: 1.15;
+  --text-2xl: 44px;
+  --text-2xl--line-height: 1.05;
+  --radius-control: 12px;
+  --radius-slab: 24px;
+}
+
+@layer base {
+  body {
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  button:not(:disabled),
+  select:not(:disabled),
+  summary {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+
+  input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  dialog::backdrop {
+    background: rgb(0 0 0 / 0.5);
+  }
+}
+
+/* Headings and large amounts use Archivo's wider cut. */
+@utility wide {
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: -0.015em;
+}
+
+/* Printed on the yellow level, which stays yellow in the dark theme. */
+@utility on-body {
+  background: var(--body);
+  color: var(--color-print);
+
+  & :focus-visible {
+    outline-color: var(--color-print);
+  }
+}
+
+/* Chrome smooths the edges of something turned only when it has an outline. */
+.level {
+  outline: 1px solid transparent;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .bubble {
+    transition: left 0.6s cubic-bezier(0.3, 1.4, 0.5, 1);
+  }
+
+  /* The landing page's level starts tilted, and settles once. */
+  .level {
+    animation: settle 1.8s cubic-bezier(0.4, 0, 0.3, 1) both;
+  }
+
+  .level-bubble {
+    animation: drift 1.8s cubic-bezier(0.4, 0, 0.3, 1) both;
+  }
+}
+
+@keyframes settle {
+  from {
+    rotate: 2.5deg;
+  }
+  45% {
+    rotate: -0.9deg;
+  }
+  72% {
+    rotate: 0.35deg;
+  }
+}
+
+@keyframes drift {
+  from {
+    translate: -110px 0;
+  }
+  50% {
+    translate: 46px 0;
+  }
+  76% {
+    translate: -16px 0;
+  }
+}
