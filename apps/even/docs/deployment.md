@@ -43,10 +43,8 @@ Previews get no database, so only the landing page works there. A build needs no
    - make a group, open its invite link as the second account, add an expense and record a payment
    - sign out and check that the group's address leads to the sign-in page
 
-   If something is wrong, use Instant Rollback in Vercel. The old deployment keeps its own variables and works until step 8. After a rollback, Vercel does not move the domain to new deployments by itself: promote the next good one by hand.
-7. Remove the old variables from the Vercel project: `CLERK_SECRET_KEY`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `DATABASE_URL`.
-Steps 8 and 9 end the rollback. Do them only once the new app has been in use for some days.
-
+   If something is wrong, use Instant Rollback in Vercel. The old deployment keeps its own variables and works until step 8. On the Hobby plan, which the team `eslee` has, the rollback only reaches the production deployment just before the current one. So finish these checks before anything else is pushed to `main`. After that, the way back is to connect `leetdavid/even` again and deploy it. After a rollback, Vercel does not move the domain to new deployments by itself: promote the next good one by hand.
+7. Wait until the new app has been in use for some days, because the steps from here end the way back. Then remove the old variables from the Vercel project: `CLERK_SECRET_KEY`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `DATABASE_URL`.
 8. Delete Clerk's five DNS records for Even in Cloudflare. They are not in `infra/domain.tf`. The old app loads Clerk from `clerk.even.eslee.io`, so without them nobody can sign in to it.
 
    | Name | Target |
