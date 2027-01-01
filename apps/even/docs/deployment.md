@@ -43,9 +43,11 @@ Previews get no database, so only the landing page works there. A build needs no
    - make a group, open its invite link as the second account, add an expense and record a payment
    - sign out and check that the group's address leads to the sign-in page
 
-   If something is wrong, use Instant Rollback in Vercel. The old deployment keeps its own variables and works for as long as Clerk and Neon do.
+   If something is wrong, use Instant Rollback in Vercel. The old deployment keeps its own variables and works until step 8. After a rollback, Vercel does not move the domain to new deployments by itself: promote the next good one by hand.
 7. Remove the old variables from the Vercel project: `CLERK_SECRET_KEY`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `DATABASE_URL`.
-8. Delete Clerk's five DNS records for Even in Cloudflare. They are not in `infra/domain.tf`.
+Steps 8 and 9 end the rollback. Do them only once the new app has been in use for some days.
+
+8. Delete Clerk's five DNS records for Even in Cloudflare. They are not in `infra/domain.tf`. The old app loads Clerk from `clerk.even.eslee.io`, so without them nobody can sign in to it.
 
    | Name | Target |
    | --- | --- |
@@ -56,7 +58,7 @@ Previews get no database, so only the landing page works there. A build needs no
    | `clk2._domainkey.even` | `dkim2.sr04uc98sm96.clerk.services` |
 
    Keep `even` itself, a `CNAME` to `39df2e0cd4d4aca8.vercel-dns-017.com`. The records with the same names on `eslee.io` belong to another Clerk application, so leave them alone.
-9. Once the new app is live and checked, the owner deletes the old Neon database and Even's Clerk application. This cannot be undone, and it ends the rollback in step 6.
+9. The owner deletes the old Neon database and Even's Clerk application. This cannot be undone. The old app only manages tables named `even_*`, so check first that nothing else lives in that database.
 
 ## Changing the tables
 

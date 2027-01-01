@@ -154,10 +154,11 @@ export const EvenChange = pgTable(
   ],
 );
 
-/** Better Auth counts sign-in attempts here, because serverless functions share no memory. */
+/** Sign-in attempts are counted here, because serverless functions share no memory. */
 export const EvenRateLimit = pgTable("even_rate_limit", {
-  id: text("id").primaryKey(),
-  key: text("key").notNull().unique(),
+  // Better Auth's name for one address and one path.
+  key: text("key").primaryKey(),
   count: integer("count").notNull(),
-  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+  // When the first of them arrived, in milliseconds.
+  startedAt: bigint("started_at", { mode: "number" }).notNull(),
 });

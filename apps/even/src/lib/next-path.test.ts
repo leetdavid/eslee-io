@@ -10,6 +10,11 @@ describe("safeNext", () => {
   it.each([
     "//evil.example",
     "/\\evil.example",
+    "/.//evil.example",
+    "/%2e//evil.example",
+    "/a/..//evil.example",
+    "/.\\\\evil.example",
+    "/\t/evil.example",
     "https://evil.example",
     "javascript:1",
     "",

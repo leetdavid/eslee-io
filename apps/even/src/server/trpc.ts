@@ -4,7 +4,7 @@ import { initTRPC, TRPCError } from "@trpc/server";
 import superjson from "superjson";
 import { ZodError, z } from "zod";
 import type { Database } from "@/server/database";
-import { findMembership } from "@/server/members";
+import { findMembership, notAdmin } from "@/server/members";
 import type { SessionUser } from "@/server/session";
 
 export type Context = { db: Database; user: SessionUser | null };
@@ -45,7 +45,6 @@ export const memberProcedure = protectedProcedure
   });
 
 export const adminProcedure = memberProcedure.use(({ ctx, next }) => {
-  if (!ctx.me.isAdmin)
-    throw new TRPCError({ code: "FORBIDDEN", message: "Only an admin can do that." });
+  if (!ctx.me.isAdmin) throw notAdmin();
   return next();
 });

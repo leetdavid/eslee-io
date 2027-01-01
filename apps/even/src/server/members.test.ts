@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from "vitest";
+import { membersOf } from "@/server/members";
 import {
   type Account,
   balances,
@@ -99,6 +100,16 @@ describe("people", () => {
     await expect(ann.api.people.add({ groupId, name: "One more" })).rejects.toThrow("50 people");
   });
 
+  it("stops at a hundred groups for one account, by starting or by joining", async () => {
+    const dan = await world.account("Dan");
+    for (let count = 0; count < 100; count++) await makeGroup(dan);
+    await expect(makeGroup(dan)).rejects.toThrow("100 groups");
+    const { inviteToken } = await makeGroup(ann);
+    await expect(dan.api.invite.accept({ token: inviteToken, memberId: null })).rejects.toThrow(
+      "100 groups",
+    );
+  });
+
   it("keeps the balance of somebody who was taken out, and lets them settle it", async () => {
     const { groupId, idOf } = await makeGroup(ann, ["Ben"]);
     const split = { mode: "equal", people: [idOf("Ann"), idOf("Ben")] } as const;
@@ -171,6 +182,44 @@ describe("admins", () => {
     ).toEqual(["Ben"]);
     await ben.api.group.delete({ groupId });
     await expect(cat.api.people.list({ groupId })).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+});
+
+describe("two admins at the same moment", () => {
+  const twoAdmins = async () => {
+    const group = await makeGroup(ann, ["Ben", "Cat"]);
+    const ben = await world.account("Ben");
+    const memberId = group.idOf("Ben");
+    await ben.api.invite.accept({ token: group.inviteToken, memberId });
+    await ann.api.people.setAdmin({ groupId: group.groupId, memberId, isAdmin: true });
+    return { ...group, ben };
+  };
+  const codes = (results: PromiseSettledResult<unknown>[]) =>
+    results.map((result) => (result.status === "fulfilled" ? "ok" : result.reason.code));
+  const admins = async (groupId: string) =>
+    (await membersOf(world.db, groupId)).filter((person) => person.isAdmin && !person.removedAt);
+
+  it("lets only the first one remove the other", async () => {
+    const { groupId, idOf, ben } = await twoAdmins();
+    const results = await Promise.allSettled([
+      ann.api.people.remove({ groupId, memberId: idOf("Ben") }),
+      ben.api.people.remove({ groupId, memberId: idOf("Ann") }),
+    ]);
+    expect(codes(results)).toEqual(["ok", "FORBIDDEN"]);
+    expect((await admins(groupId)).map((person) => person.name)).toEqual(["Ann"]);
+  });
+
+  it("gives somebody who was just taken out no way back in", async () => {
+    const { groupId, idOf, ben } = await twoAdmins();
+    const results = await Promise.allSettled([
+      ann.api.people.remove({ groupId, memberId: idOf("Ben") }),
+      ben.api.people.replaceInvite({ groupId }),
+      ben.api.people.setAdmin({ groupId, memberId: idOf("Ann"), isAdmin: false }),
+      ben.api.people.return({ groupId, memberId: idOf("Ben") }),
+      ben.api.group.delete({ groupId }),
+    ]);
+    expect(codes(results)).toEqual(["ok", "FORBIDDEN", "FORBIDDEN", "FORBIDDEN", "FORBIDDEN"]);
+    expect((await admins(groupId)).map((person) => person.name)).toEqual(["Ann"]);
   });
 });
 

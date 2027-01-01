@@ -106,11 +106,9 @@ CREATE TABLE "even_member" (
 );
 --> statement-breakpoint
 CREATE TABLE "even_rate_limit" (
-	"id" text PRIMARY KEY NOT NULL,
-	"key" text NOT NULL,
+	"key" text PRIMARY KEY NOT NULL,
 	"count" integer NOT NULL,
-	"last_request" bigint NOT NULL,
-	CONSTRAINT "even_rate_limit_key_unique" UNIQUE("key")
+	"started_at" bigint NOT NULL
 );
 --> statement-breakpoint
 CREATE TABLE "even_share" (

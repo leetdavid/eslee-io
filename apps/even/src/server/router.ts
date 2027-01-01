@@ -56,7 +56,7 @@ const groupRouter = createRouter({
       changeGroup(ctx.db, ctx.me.groupId, { name: input.name, currency: input.currency }),
     ),
   leave: memberProcedure.mutation(({ ctx }) => leaveGroup(ctx.db, ctx.me)),
-  delete: adminProcedure.mutation(({ ctx }) => deleteGroup(ctx.db, ctx.me.groupId)),
+  delete: adminProcedure.mutation(({ ctx }) => deleteGroup(ctx.db, ctx.me)),
 });
 
 const peopleRouter = createRouter({
@@ -69,11 +69,11 @@ const peopleRouter = createRouter({
     .mutation(({ ctx, input }) => removePerson(ctx.db, ctx.me, input.memberId)),
   return: adminProcedure
     .input(aPerson)
-    .mutation(({ ctx, input }) => returnPerson(ctx.db, ctx.me.groupId, input.memberId)),
+    .mutation(({ ctx, input }) => returnPerson(ctx.db, ctx.me, input.memberId)),
   setAdmin: adminProcedure
     .input(aPerson.extend({ isAdmin: z.boolean() }))
-    .mutation(({ ctx, input }) => setAdmin(ctx.db, ctx.me.groupId, input.memberId, input.isAdmin)),
-  replaceInvite: adminProcedure.mutation(({ ctx }) => replaceInvite(ctx.db, ctx.me.groupId)),
+    .mutation(({ ctx, input }) => setAdmin(ctx.db, ctx.me, input.memberId, input.isAdmin)),
+  replaceInvite: adminProcedure.mutation(({ ctx }) => replaceInvite(ctx.db, ctx.me)),
 });
 
 const inviteRouter = createRouter({

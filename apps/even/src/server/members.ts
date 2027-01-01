@@ -13,6 +13,8 @@ export type Me = MemberRow & { userId: string };
 
 /** The most people one group can hold. */
 export const MAX_PEOPLE = 50;
+/** The most groups one account can be in. */
+const MAX_GROUPS = 100;
 
 export const newInviteToken = () => randomBytes(16).toString("base64url");
 
@@ -84,6 +86,19 @@ async function lockGroup(tx: Database, groupId: string) {
   return (await membersOf(tx, groupId)).filter((member) => !member.removedAt);
 }
 
+/**
+ * The same, for what only an admin may do. Another admin can have taken that right away
+ * since the request came in, so it is checked again once nobody else can change it.
+ */
+export async function lockAsAdmin(tx: Database, me: Me) {
+  const people = await lockGroup(tx, me.groupId);
+  if (!people.some((person) => person.id === me.id && person.isAdmin)) throw notAdmin();
+  return people;
+}
+
+export const notAdmin = () =>
+  new TRPCError({ code: "FORBIDDEN", message: "Only an admin can do that." });
+
 const sameName = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 export async function addPerson(db: Database, groupId: string, name: string) {
@@ -108,6 +123,19 @@ function requireRoom(people: MemberRow[]) {
     });
 }
 
+/** Called before an account starts or joins one more group. */
+export async function requireFewGroups(tx: Database, userId: string) {
+  const mine = await tx
+    .select({ id: EvenMember.id })
+    .from(EvenMember)
+    .where(eq(EvenMember.userId, userId));
+  if (mine.length >= MAX_GROUPS)
+    throw new TRPCError({
+      code: "BAD_REQUEST",
+      message: `You can be in ${MAX_GROUPS} groups at most.`,
+    });
+}
+
 /**
  * Takes somebody out. Their name, expenses and balance stay. If they could open the
  * group, its invite link changes too, or the old one would let them straight back in.
@@ -116,9 +144,9 @@ export async function removePerson(db: Database, me: Me, memberId: string) {
   if (memberId === me.id)
     throw new TRPCError({ code: "BAD_REQUEST", message: "Leave the group instead." });
   await db.transaction(async (tx) => {
-    const person = find(await lockGroup(tx, me.groupId), memberId);
+    const person = find(await lockAsAdmin(tx, me), memberId);
     await takeOut(tx, person.id);
-    if (person.userId) await replaceInvite(tx, me.groupId);
+    if (person.userId) await newInvite(tx, me.groupId);
   });
 }
 
@@ -129,16 +157,16 @@ const takeOut = (tx: Database, memberId: string) =>
     .where(eq(EvenMember.id, memberId));
 
 /** Puts a removed name back in the list, for its owner to take again with the invite link. */
-export async function returnPerson(db: Database, groupId: string, memberId: string) {
+export async function returnPerson(db: Database, me: Me, memberId: string) {
   await db.transaction(async (tx) => {
-    requireRoom(await lockGroup(tx, groupId));
+    requireRoom(await lockAsAdmin(tx, me));
     const back = await tx
       .update(EvenMember)
       .set({ removedAt: null, joinedAt: null })
       .where(
         and(
           eq(EvenMember.id, memberId),
-          eq(EvenMember.groupId, groupId),
+          eq(EvenMember.groupId, me.groupId),
           isNotNull(EvenMember.removedAt),
         ),
       )
@@ -147,9 +175,9 @@ export async function returnPerson(db: Database, groupId: string, memberId: stri
   });
 }
 
-export async function setAdmin(db: Database, groupId: string, memberId: string, isAdmin: boolean) {
+export async function setAdmin(db: Database, me: Me, memberId: string, isAdmin: boolean) {
   await db.transaction(async (tx) => {
-    const people = await lockGroup(tx, groupId);
+    const people = await lockAsAdmin(tx, me);
     const person = find(people, memberId);
     if (isAdmin && !person.userId)
       throw new TRPCError({
@@ -162,9 +190,16 @@ export async function setAdmin(db: Database, groupId: string, memberId: string, 
   });
 }
 
-export async function replaceInvite(db: Database, groupId: string) {
+export async function replaceInvite(db: Database, me: Me) {
+  return db.transaction(async (tx) => {
+    await lockAsAdmin(tx, me);
+    return newInvite(tx, me.groupId);
+  });
+}
+
+async function newInvite(tx: Database, groupId: string) {
   const inviteToken = newInviteToken();
-  await db.update(EvenGroup).set({ inviteToken }).where(eq(EvenGroup.id, groupId));
+  await tx.update(EvenGroup).set({ inviteToken }).where(eq(EvenGroup.id, groupId));
   return { inviteToken };
 }
 
@@ -257,6 +292,7 @@ export async function joinGroup(
       });
     const people = (await membersOf(tx, group.id)).filter((person) => !person.removedAt);
     if (people.some((person) => person.userId === account.id)) return { groupId: group.id };
+    await requireFewGroups(tx, account.id);
 
     const joining = {
       userId: account.id,

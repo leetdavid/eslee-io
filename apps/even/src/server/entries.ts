@@ -61,7 +61,10 @@ async function resolveShares(
   }
 }
 
-/** Adds an entry. Sending the same one again, after a lost answer, adds nothing. */
+/**
+ * Adds an entry. Sending the same one again, after a lost answer, adds nothing. If it
+ * was changed in between, the person has to know that the first one is what was saved.
+ */
 export async function addEntry(db: Database, me: Me, id: string, entry: EntryInput) {
   await db.transaction(async (tx) => {
     const shares = await resolveShares(tx, me, entry, []);
@@ -74,6 +77,14 @@ export async function addEntry(db: Database, me: Me, id: string, entry: EntryInp
       const [same] = await tx.select().from(EvenEntry).where(inGroup(me, id));
       if (!same)
         throw new TRPCError({ code: "CONFLICT", message: "Open the form again and retry." });
+      const saved = (await sharesIn(tx, [id])).get(id) ?? [];
+      const wanted = { ...same, ...columns(entry) };
+      if (same.kind !== wanted.kind || differences(same, saved, wanted, shares).length > 0)
+        throw new TRPCError({
+          code: "CONFLICT",
+          message:
+            "An earlier try already saved this, with other details. Go back to the group and change it there.",
+        });
       return;
     }
     await tx.insert(EvenShare).values(shares.map((share) => ({ entryId: id, ...share })));
@@ -147,7 +158,10 @@ function differences(
   if (people(sharesBefore, ({ paid }) => paid) !== people(sharesAfter, ({ paid }) => paid))
     changes.push({ field: "payers" });
   const percents = (shares: Share[]) =>
-    shares.map((share) => `${share.memberId}:${share.percent}`).join();
+    shares
+      .map((share) => `${share.memberId}:${share.percent}`)
+      .sort()
+      .join();
   if (
     before.split !== after.split ||
     people(sharesBefore, ({ owed }) => owed) !== people(sharesAfter, ({ owed }) => owed) ||

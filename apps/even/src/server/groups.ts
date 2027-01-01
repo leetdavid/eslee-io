@@ -7,16 +7,15 @@ import { type Net, transfersFor } from "@/lib/balances";
 import type { Database } from "@/server/database";
 import { listDeleted, listEntries } from "@/server/entries";
 import {
+  lockAsAdmin,
   MAX_PEOPLE,
   type Me,
   type MemberRow,
   membersOf,
   netsOf,
   newInviteToken,
+  requireFewGroups,
 } from "@/server/members";
-
-/** The most groups one account can be in. */
-const MAX_GROUPS = 100;
 
 export type Person = {
   id: string;
@@ -62,15 +61,7 @@ export async function createGroup(
       message: `A group can have ${MAX_PEOPLE} people at most.`,
     });
   return db.transaction(async (tx) => {
-    const mine = await tx
-      .select({ id: EvenMember.id })
-      .from(EvenMember)
-      .where(eq(EvenMember.userId, account.id));
-    if (mine.length >= MAX_GROUPS)
-      throw new TRPCError({
-        code: "BAD_REQUEST",
-        message: `You can be in ${MAX_GROUPS} groups at most.`,
-      });
+    await requireFewGroups(tx, account.id);
     const [group] = await tx
       .insert(EvenGroup)
       .values({ name: input.name, currency: input.currency, inviteToken: newInviteToken() })
@@ -236,6 +227,9 @@ export async function changeGroup(
   await db.update(EvenGroup).set(input).where(eq(EvenGroup.id, groupId));
 }
 
-export async function deleteGroup(db: Database, groupId: string) {
-  await db.delete(EvenGroup).where(eq(EvenGroup.id, groupId));
+export async function deleteGroup(db: Database, me: Me) {
+  await db.transaction(async (tx) => {
+    await lockAsAdmin(tx, me);
+    await tx.delete(EvenGroup).where(eq(EvenGroup.id, me.groupId));
+  });
 }

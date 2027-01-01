@@ -1,5 +1,5 @@
 {
-  "id": "93579736-b00a-4982-979f-e45b95316d03",
+  "id": "df65d163-81d9-4c21-acff-7ce9ead0fc8e",
   "prevId": "00000000-0000-0000-0000-000000000000",
   "version": "7",
   "dialect": "postgresql",
@@ -897,16 +897,10 @@
       "name": "even_rate_limit",
       "schema": "",
       "columns": {
-        "id": {
-          "name": "id",
-          "type": "text",
-          "primaryKey": true,
-          "notNull": true
-        },
         "key": {
           "name": "key",
           "type": "text",
-          "primaryKey": false,
+          "primaryKey": true,
           "notNull": true
         },
         "count": {
@@ -915,8 +909,8 @@
           "primaryKey": false,
           "notNull": true
         },
-        "last_request": {
-          "name": "last_request",
+        "started_at": {
+          "name": "started_at",
           "type": "bigint",
           "primaryKey": false,
           "notNull": true
@@ -925,15 +919,7 @@
       "indexes": {},
       "foreignKeys": {},
       "compositePrimaryKeys": {},
-      "uniqueConstraints": {
-        "even_rate_limit_key_unique": {
-          "name": "even_rate_limit_key_unique",
-          "nullsNotDistinct": false,
-          "columns": [
-            "key"
-          ]
-        }
-      },
+      "uniqueConstraints": {},
       "policies": {},
       "checkConstraints": {},
       "isRLSEnabled": false

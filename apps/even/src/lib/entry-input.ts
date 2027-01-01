@@ -13,8 +13,11 @@ const name = (label: string, max: number) =>
     .min(1, `${label} is missing.`)
     .max(max, `${label} can be ${max} characters at most.`);
 
+/** The most characters in a person's name. */
+export const MAX_NAME = 60;
+
 export const groupName = name("The group name", 60);
-export const personName = name("The name", 60);
+export const personName = name("The name", MAX_NAME);
 export const currency = z.string().refine(isCurrency, "Choose a currency.");
 
 const amount = z

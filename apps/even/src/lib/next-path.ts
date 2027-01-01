@@ -4,7 +4,9 @@ export function safeNext(next: string | string[] | undefined): string {
   const base = "https://even.invalid";
   try {
     const url = new URL(next, base);
-    return url.origin === base ? url.pathname + url.search : "/app";
+    const path = url.pathname + url.search;
+    // "/.//evil.example" is a path here, but a browser reads the "//evil.example" left of it as a site.
+    return url.origin === base && !path.startsWith("//") ? path : "/app";
   } catch {
     return "/app";
   }

@@ -1,5 +1,5 @@
 import { EvenShare } from "@eslee/db/even";
-import { eq } from "drizzle-orm";
+import { and, eq } from "drizzle-orm";
 import { beforeAll, describe, expect, it } from "vitest";
 import type { EntryInput } from "@/lib/entry-input";
 import {
@@ -139,6 +139,23 @@ describe("expenses and payments", () => {
     expect((await ann.api.entry.read({ groupId, entryId })).activity).toHaveLength(1);
   });
 
+  it("says so when the form is sent again with something changed", async () => {
+    const { groupId, idOf } = await makeGroup(ann, ["Ben"]);
+    const entryId = newId();
+    const entry = (amount: number, people = [idOf("Ann"), idOf("Ben")]) =>
+      expense({
+        amount,
+        payers: [{ id: idOf("Ann"), amount }],
+        split: { mode: "equal", people },
+      });
+    await ann.api.entry.add({ groupId, entryId, entry: entry(1000) });
+    for (const other of [entry(9900), entry(1000, [idOf("Ben")])])
+      await expect(ann.api.entry.add({ groupId, entryId, entry: other })).rejects.toMatchObject({
+        code: "CONFLICT",
+      });
+    expect(await balances(ann, groupId)).toEqual(["Ben pays Ann 500"]);
+  });
+
   it("does not let an edit overwrite one it never saw", async () => {
     const { groupId, idOf, inviteToken } = await makeGroup(ann, ["Ben"]);
     const ben = await world.account("Ben");
@@ -209,6 +226,30 @@ describe("expenses and payments", () => {
         { field: "split" },
       ],
     });
+  });
+
+  it("does not take the order rows come back in for a change", async () => {
+    const { groupId, idOf } = await makeGroup(ann, ["Ben"]);
+    const entryId = newId();
+    const entry = expense({
+      amount: 1000,
+      payers: [{ id: idOf("Ann"), amount: 1000 }],
+      split: {
+        mode: "percent",
+        people: [
+          { id: idOf("Ann"), percent: 3000 },
+          { id: idOf("Ben"), percent: 7000 },
+        ],
+      },
+    });
+    await ann.api.entry.add({ groupId, entryId, entry });
+    // An updated row moves to the end of the table.
+    await world.db
+      .update(EvenShare)
+      .set({ percent: 3000 })
+      .where(and(eq(EvenShare.entryId, entryId), eq(EvenShare.memberId, idOf("Ann"))));
+    await ann.api.entry.change({ groupId, entryId, version: 1, entry });
+    expect((await ann.api.entry.read({ groupId, entryId })).version).toBe(1);
   });
 
   it("takes a deleted expense out of every balance until it is restored", async () => {
