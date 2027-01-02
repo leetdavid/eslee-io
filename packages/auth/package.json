@@ -16,6 +16,10 @@
       "types": "./dist/options.d.ts",
       "default": "./src/options.ts"
     },
+    "./unproven-password": {
+      "types": "./dist/unproven-password.d.ts",
+      "default": "./src/unproven-password.ts"
+    },
     "./env": "./src/env.ts"
   },
   "license": "MIT",

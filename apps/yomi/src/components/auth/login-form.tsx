@@ -8,11 +8,22 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { signIn } from "@/lib/auth-client";
 
-export function LoginForm() {
+const SOCIAL_PROBLEM = "That sign-in did not work. Try again, or use your email.";
+
+/** A provider without credentials has no button, because it could only fail. */
+export function LoginForm({
+  hasGoogle,
+  hasGitHub,
+  failed,
+}: {
+  hasGoogle: boolean;
+  hasGitHub: boolean;
+  failed: boolean;
+}) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [error, setError] = useState(failed ? SOCIAL_PROBLEM : "");
   const [loading, setLoading] = useState(false);
 
   const handleEmailLogin = async (e: React.FormEvent) => {
@@ -35,10 +46,13 @@ export function LoginForm() {
   };
 
   const handleSocialLogin = async (provider: "google" | "github") => {
-    await signIn.social({
+    setError("");
+    const result = await signIn.social({
       provider,
       callbackURL: "/clips",
+      errorCallbackURL: "/login",
     });
+    if (result.error) setError(SOCIAL_PROBLEM);
   };
 
   return (
@@ -66,29 +80,47 @@ export function LoginForm() {
             required
           />
         </div>
-        {error && <p className="text-destructive text-sm">{error}</p>}
+        {error && <p className="text-destructive text-sm dark:text-red-400">{error}</p>}
         <Button type="submit" className="w-full" disabled={loading}>
           {loading ? "Signing in..." : "Sign in"}
         </Button>
       </form>
 
-      <div className="relative">
-        <div className="absolute inset-0 flex items-center">
-          <span className="w-full border-t" />
-        </div>
-        <div className="relative flex justify-center text-xs uppercase">
-          <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
-        </div>
-      </div>
+      {(hasGoogle || hasGitHub) && (
+        <>
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-background px-2 text-muted-foreground">Or continue with</span>
+            </div>
+          </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <Button variant="outline" type="button" onClick={() => handleSocialLogin("google")}>
-          Google
-        </Button>
-        <Button variant="outline" type="button" onClick={() => handleSocialLogin("github")}>
-          GitHub
-        </Button>
-      </div>
+          <div className="flex gap-3">
+            {hasGoogle && (
+              <Button
+                variant="outline"
+                type="button"
+                className="flex-1"
+                onClick={() => handleSocialLogin("google")}
+              >
+                Google
+              </Button>
+            )}
+            {hasGitHub && (
+              <Button
+                variant="outline"
+                type="button"
+                className="flex-1"
+                onClick={() => handleSocialLogin("github")}
+              >
+                GitHub
+              </Button>
+            )}
+          </div>
+        </>
+      )}
 
       <p className="text-center text-muted-foreground text-sm">
         Don&apos;t have an account?{" "}
