@@ -7,20 +7,21 @@ import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthMiddleware } from "better-auth/api";
 import { emailOTP, jwt } from "better-auth/plugins";
 import { findApp, getApps, isLocal } from "@/lib/apps";
-import { whyNoCode } from "@/server/code-limits";
+import { isOverLimit } from "@/server/code-limits";
 import { type Database, getDatabase } from "@/server/database";
 import { CODE_LIFETIME, canSendCodes, sendCode } from "@/server/email";
 
 const MINUTE = 60;
 /** The header in which Vercel gives the address of the visitor. */
 const VISITOR = "x-vercel-forwarded-for";
+const SEND_CODE = "/email-otp/send-verification-otp";
 const SCOPES = ["openid", "profile", "email"];
 
 /**
- * Requests for a code that did not end in an email, and why. Better Auth only writes such a
- * problem to its log and answers that all is well.
+ * Requests for a code whose email did not go out. Better Auth only writes such a problem to its
+ * log, and answers that all is well.
  */
-const notSent = new WeakMap<Request, string>();
+const notSent = new WeakSet<Request>();
 
 export async function createAuth(db: Database) {
   await saveApps(db);
@@ -51,9 +52,17 @@ export async function createAuth(db: Database) {
       user: { create: { before: async (user) => ({ data: { ...user, name: nameFor(user) } }) } },
     },
     hooks: {
+      before: createAuthMiddleware(async ({ path, body, headers }) => {
+        if (path !== SEND_CODE) return;
+        // Better Auth also makes codes for things that do not exist here, such as a new password.
+        if (body?.type !== "sign-in") throw new APIError("BAD_REQUEST");
+        const email = String(body.email).toLowerCase();
+        if (await isOverLimit(db, email, headers?.get(VISITOR) ?? ""))
+          throw new APIError("TOO_MANY_REQUESTS", { code: "NO_MORE_CODES" });
+      }),
       after: createAuthMiddleware(async ({ request }) => {
-        const code = request && notSent.get(request);
-        if (code) throw new APIError("FAILED_DEPENDENCY", { code });
+        if (request && notSent.has(request))
+          throw new APIError("FAILED_DEPENDENCY", { code: "EMAIL_NOT_SENT" });
       }),
     },
     // Counted per visitor, and friends on one wifi look like one visitor. A count starts again
@@ -62,7 +71,7 @@ export async function createAuth(db: Database) {
       enabled: !isLocal(),
       storage: "database",
       customRules: {
-        "/email-otp/send-verification-otp": { window: MINUTE, max: 10 },
+        [SEND_CODE]: { window: MINUTE, max: 10 },
         "/sign-in/email-otp": { window: 5 * MINUTE, max: 30 },
         "/sign-in/social": { window: MINUTE, max: 30 },
         "/oauth2/authorize": { window: MINUTE, max: 100 },
@@ -98,17 +107,13 @@ export async function createAuth(db: Database) {
               // and asking again does not give more tries at guessing.
               resendStrategy: "reuse",
               storeOTP: "encrypted",
-              async sendVerificationOTP({ email, otp, type }, context) {
+              async sendVerificationOTP({ email, otp }, context) {
                 const request = context?.request;
-                if (!request || type !== "sign-in") return;
-                const { headers } = request;
-                const page = URL.parse(headers.get("referer") ?? "");
+                const page = URL.parse(request?.headers.get("referer") ?? "");
                 const app = findApp(page?.searchParams.get("client_id"))?.name;
-                notSent.set(request, "EMAIL_NOT_SENT");
-                const reason = await whyNoCode(db, email, headers.get(VISITOR) ?? "");
-                if (reason) return void notSent.set(request, reason);
+                if (request) notSent.add(request);
                 await sendCode(email, otp, app);
-                notSent.delete(request);
+                if (request) notSent.delete(request);
               },
             }),
           ]

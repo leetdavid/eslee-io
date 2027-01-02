@@ -26,5 +26,5 @@ Each app signed people in by itself, with its own Google client settings and its
 
 - When `auth.eslee.io` is down, nobody can sign in to any app. People who are signed in stay signed in.
 - An app has to end the session at `auth.eslee.io` too when somebody signs out. Otherwise the next person at that computer gets in without being asked. `/sign-out?app=<id>` does this.
-- Somebody who knows an address can be a nuisance to its owner: three wrong tries end a code, whoever makes them, and up to 40 emails a day go to one address. `src/server/code-limits.ts` keeps one visitor from blocking an address, and sign-in with Google is not affected.
+- Somebody who knows an address can be a nuisance to its owner: three wrong tries end a code, whoever makes them, and up to 40 emails a day go to one address. `src/server/code-limits.ts` keeps one visitor from blocking an address. Three visitors together can still use up the 90 emails that everybody shares in a day. Sign-in with Google is not affected by any of this.
 - An app finds a person again by their address when their account was deleted and made again. Everything that signs people in here has to prove the address.

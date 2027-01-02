@@ -1,12 +1,11 @@
 import { createHash, randomBytes } from "node:crypto";
-import { rateLimit, session, user, verification } from "@eslee/db/auth-server";
-import { like, notLike } from "drizzle-orm";
+import { codeCount, rateLimit, session, user, verification } from "@eslee/db/auth-server";
 import { NextRequest } from "next/server";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { GET, POST } from "@/app/api/auth/[...all]/route";
 import { GET as signOut } from "@/app/sign-out/route";
 import { type Auth, createAuth } from "./auth";
-import { whyNoCode } from "./code-limits";
+import { isOverLimit } from "./code-limits";
 import { type Database, openPglite } from "./database";
 
 const SITE = "https://auth.eslee.io";
@@ -26,7 +25,7 @@ beforeAll(async () => {
 
 beforeEach(async () => {
   // Sessions, accounts and tokens go with their person.
-  for (const table of [user, verification, rateLimit]) await db.delete(table);
+  for (const table of [user, verification, rateLimit, codeCount]) await db.delete(table);
   emails = [];
   google = { sub: "google-1", email: "theo@example.com", email_verified: true, name: "Theo" };
   vi.stubGlobal("fetch", async (url: string | URL, init?: RequestInit) => {
@@ -279,21 +278,45 @@ test("asking again sends the same code, and three wrong tries end it", async () 
 const askFrom = (visitor: string, email: string) =>
   open()(SEND_CODE, { email, type: "sign-in" }, { "x-vercel-forwarded-for": visitor });
 
+/** Lets time pass, long enough for the limits of Better Auth to start again. */
+const wait = (minutes: number) => vi.setSystemTime(Date.now() + minutes * 60_000);
+
 test("one visitor gets ten codes a day for an address, however it is written", async () => {
+  vi.setSystemTime("2027-03-01T10:00:00Z");
   const spellings = ["theo@example.com", "THEO@example.com", "Theo@Example.com"];
-  for (let i = 0; i < 10; i++)
+  for (let i = 0; i < 10; i++) {
     expect((await askFrom("203.0.113.1", spellings[i % 3] ?? "")).status).toBe(200);
-  await db.delete(rateLimit).where(notLike(rateLimit.key, "code|%"));
-  expect((await askFrom("203.0.113.1", "theo@example.com")).data.code).toBe("NO_MORE_CODES");
+    wait(8);
+  }
+  const code = lastCode();
+  for (let i = 0; i < 5; i++) {
+    const late = await askFrom("203.0.113.1", "theo@example.com");
+    expect(late).toMatchObject({ status: 429, data: { code: "NO_MORE_CODES" } });
+  }
   expect(emails).toHaveLength(10);
 
-  // That does not lock out the owner of the address, and another address still works.
+  // That does not lock out the owner of the address, and the last code still gets them in.
   expect((await askFrom("203.0.113.2", "theo@example.com")).status).toBe(200);
-  expect((await askFrom("203.0.113.1", "ana@example.com")).status).toBe(200);
+  expect(lastCode()).toBe(code);
+  expect((await enterCode(open(), "theo@example.com", code)).status).toBe(200);
 
-  vi.setSystemTime(Date.now() + 86_400_000);
+  vi.setSystemTime("2027-03-02T00:00:00Z");
   expect((await askFrom("203.0.113.1", "theo@example.com")).status).toBe(200);
-  expect(await db.select().from(rateLimit).where(like(rateLimit.key, "code|%"))).toHaveLength(4);
+  expect(await db.select().from(codeCount)).toHaveLength(4);
+});
+
+test("nobody can guess on with new codes after the last one of the day", async () => {
+  vi.setSystemTime("2027-03-01T10:00:00Z");
+  let guesses = 0;
+  for (let i = 0; i < 25; i++) {
+    await askFrom("203.0.113.1", "theo@example.com");
+    for (let j = 0; j < 4; j++) {
+      const { data } = await enterCode(open(), "theo@example.com", "000000");
+      if (data.code === "INVALID_OTP" && (await db.select().from(verification)).length) guesses++;
+    }
+    wait(11);
+  }
+  expect(guesses).toBeLessThanOrEqual(30);
 });
 
 test.each([
@@ -301,14 +324,20 @@ test.each([
   ["an address", 40, (i: number) => [`203.0.113.${i}`, "theo@example.com"] as const],
   ["everybody", 90, (i: number) => [`203.0.113.${i}`, `p${i}@example.com`] as const],
 ])("%s gets at most %i codes a day, also when they ask together", async (_, max, who) => {
-  const reasons = await Promise.all(
+  const answers = await Promise.all(
     Array.from({ length: 100 }, (_, i) => {
       const [visitor, email] = who(i);
-      return whyNoCode(db, email, visitor);
+      return isOverLimit(db, email, visitor);
     }),
   );
-  expect(reasons.filter((reason) => !reason)).toHaveLength(max);
-  expect(new Set(reasons)).toEqual(new Set([undefined, "NO_MORE_EMAILS"]));
+  expect(answers.filter((isOver) => !isOver)).toHaveLength(max);
+});
+
+test("a code is only for signing in", async () => {
+  await signIn(open(), "theo@example.com");
+  for (const type of ["email-verification", "forget-password", undefined])
+    expect((await open()(SEND_CODE, { email: "theo@example.com", type })).status).toBe(400);
+  expect(emails).toHaveLength(1);
 });
 
 test("a code that could not be sent is not reported as sent", async () => {

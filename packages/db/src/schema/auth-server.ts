@@ -8,6 +8,7 @@ import {
   integer,
   jsonb,
   pgTable,
+  primaryKey,
   text,
   timestamp,
   uniqueIndex,
@@ -281,3 +282,18 @@ export const rateLimit = pgTable("rate_limit", {
   count: integer("count").notNull(),
   lastRequest: bigint("last_request", { mode: "number" }).notNull(),
 });
+
+/**
+ * Not one of Better Auth's: how many codes were asked for on a day, and for whom. Its own
+ * `rate_limit` does not fit, because it forgets a count after some minutes.
+ */
+export const codeCount = pgTable(
+  "code_count",
+  {
+    // The day in UTC, such as 2027-01-02.
+    day: text("day").notNull(),
+    of: text("of").notNull(),
+    count: integer("count").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.day, table.of] })],
+);

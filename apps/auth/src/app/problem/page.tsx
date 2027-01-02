@@ -11,11 +11,11 @@ type Search = Promise<Record<string, string | string[] | undefined>>;
 export default async function ProblemPage({ searchParams }: { searchParams: Search }) {
   // The addresses of the apps depend on where this runs.
   await connection();
-  const isDown = (await searchParams).down !== undefined;
+  const { down } = await searchParams;
   return (
     <>
-      {isDown ? (
-        <Down />
+      {down !== undefined ? (
+        <Down isSignOut={down === "sign-out"} />
       ) : (
         <>
           <Title>Sign-in did not work</Title>

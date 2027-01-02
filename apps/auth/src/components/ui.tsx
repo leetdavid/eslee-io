@@ -25,7 +25,7 @@ export function TextButton(props: ComponentProps<"button">) {
     <button
       type="button"
       {...props}
-      className="min-h-11 font-semibold text-sm underline underline-offset-4 hover:no-underline disabled:opacity-45"
+      className="min-h-11 self-start font-semibold text-sm underline underline-offset-4 hover:no-underline disabled:opacity-45"
     />
   );
 }

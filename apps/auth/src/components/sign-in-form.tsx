@@ -22,8 +22,7 @@ const MISTAKES: Record<string, string> = {
 
 const PROBLEMS: Record<string, string> = {
   EMAIL_NOT_SENT: "The email did not go out. Try again in a few minutes.",
-  NO_MORE_CODES: "That was the last code for today. Use the one in the newest email.",
-  NO_MORE_EMAILS: "We cannot send more codes today. Use Google, or try again tomorrow.",
+  NO_MORE_CODES: "We cannot send more codes today. Use Google, or try again tomorrow.",
 };
 
 export function SignInForm(props: {
@@ -59,8 +58,6 @@ export function SignInForm(props: {
     if (error.error === "invalid_signature") window.location.assign("/problem");
     else setIsBusy(false);
     const code = error.code ?? "";
-    // The codes that were sent still work, so there has to be a place to enter one.
-    if (code === "NO_MORE_CODES") setIsSent(true);
     if (MISTAKES[code]) setMistake(MISTAKES[code]);
     else if (PROBLEMS[code]) setProblem(PROBLEMS[code]);
     else if (error.status === 429) setProblem("Too many tries. Wait some minutes, then try again.");
@@ -77,6 +74,13 @@ export function SignInForm(props: {
     if (!email.trim()) return setMistake("Enter your email.");
     if (!(await sendCode())) return;
     setIsBusy(false);
+    setIsSent(true);
+  }
+
+  /** For a code from before this page was loaded again, or from the last email of the day. */
+  function haveCode() {
+    clear();
+    if (!email.trim()) return setMistake("Enter your email.");
     setIsSent(true);
   }
 
@@ -186,6 +190,9 @@ export function SignInForm(props: {
             <Button type="submit" disabled={isBusy}>
               Email me a code
             </Button>
+            <TextButton disabled={isBusy} onClick={haveCode}>
+              I have a code
+            </TextButton>
           </form>
         ) : (
           problem && <Problem>{problem}</Problem>
