@@ -60,7 +60,11 @@ A photo is a row in `even_photo` and two JPEG files in the bucket, named after t
 
 `railway bucket -b even-photos -e production credentials --json` shows the bucket's endpoint, name and two keys. Send each value straight into `vercel env add`, so none is printed. Even puts the bucket's name in front of the endpoint's host, which is Railway's URL style for buckets made since that became its default; the `urlStyle` in that output has to be `virtual`.
 
-A photo that somebody picked waits for its expense with no entry in its row. Even deletes those after a day, and all but the newest 20 per person in a group, when the same person adds the next photo. If the bucket fails while Even deletes files whose rows are already gone, the log has `Even could not delete the files of these photos` with their ids.
+A photo that somebody picked waits for its expense with no entry in its row. When anybody adds the next photo, Even deletes the waiting photos that are older than a day, whoever picked them and at most 50 at a time, and all but the newest 20 of the person who adds. So the waiting photos of somebody who has left go too. No job does this on a timer: with nobody adding photos, old waiting photos stay.
+
+Even deletes the files of a photo when the photo is taken off an expense, and when its group is deleted. If the bucket fails then, the rows are already gone, and the log has `Even could not delete these files of photos` with the names of the files.
+
+A browser keeps its copy of a photo, but asks Even each time whether it may still show it (`Cache-Control: private, no-cache` with an `ETag`). Somebody who has signed out or left the group gets a 404, so a kept copy is no use to them.
 
 Locally, without the four variables, the files go to `apps/even/.photos`.
 

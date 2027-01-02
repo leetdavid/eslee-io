@@ -1,10 +1,11 @@
 import { EvenPhoto } from "@eslee/db/even";
-import { eq } from "drizzle-orm";
-import { beforeAll, describe, expect, it } from "vitest";
+import { eq, inArray } from "drizzle-orm";
+import { beforeAll, describe, expect, it, vi } from "vitest";
 import { changeText } from "@/lib/changes-text";
 import { MAX_PHOTO_BYTES } from "@/lib/photos";
 import { findMembership } from "@/server/members";
-import { addPhoto, readPhoto } from "@/server/photos";
+import type { PhotoStore } from "@/server/photo-store";
+import { addPhoto, dropFiles, readPhoto } from "@/server/photos";
 import { createCaller } from "@/server/router";
 import { type Account, expense, makeGroup, newId, openWorld, type World } from "../../test/world";
 
@@ -24,11 +25,20 @@ function jpeg(size = 16) {
 }
 
 /** Picks a photo on the expense form of a group, as this account. */
-async function pick(account: Account, groupId: string) {
+async function pick(account: Account, groupId: string, store: PhotoStore = world.store) {
   const me = await findMembership(world.db, groupId, account.id);
   if (!me) throw new Error(`${account.name} is not in the group`);
-  return addPhoto(world.db, world.store, me, jpeg(), jpeg());
+  return addPhoto(world.db, store, me, jpeg(), jpeg());
 }
+
+/** Makes photos as old as ones that waited more than a day. */
+const age = (ids: string[]) =>
+  world.db
+    .update(EvenPhoto)
+    .set({ createdAt: new Date(Date.now() - 25 * 60 * 60 * 1000) })
+    .where(inArray(EvenPhoto.id, ids));
+const rowsOf = (ids: string[]) =>
+  world.db.select().from(EvenPhoto).where(inArray(EvenPhoto.id, ids));
 
 /** A group of Ann and Ben, who has joined, and a dinner that takes photos. */
 async function trip() {
@@ -185,6 +195,13 @@ describe("photos", () => {
     expect(entry.photos).toMatchObject([{ id: photo, memberId: second.idOf("Ann") }]);
     // Ben is in the first group only.
     expect(await read(first.ben, photo)).toBeNull();
+
+    // The group it was picked in goes, with the photos that are still its own.
+    const stayed = await pick(ann, first.groupId);
+    await ann.api.group.delete({ groupId: first.groupId });
+    expect(filesOf(stayed)).toEqual([false, false]);
+    expect(filesOf(photo)).toEqual([true, true]);
+    expect(await read(ann, photo)).toEqual(jpeg());
   });
 
   it("adds the photos once, however often the form is sent", async () => {
@@ -207,21 +224,91 @@ describe("photos", () => {
       await pick(ann, groupId),
     ];
     await ann.api.entry.add({ groupId, entryId: newId(), entry: dinner([saved]) });
-    const bens = await pick(ben, groupId);
-    const longAgo = new Date(Date.now() - 25 * 60 * 60 * 1000);
-    for (const id of [old, saved, bens])
-      await world.db.update(EvenPhoto).set({ createdAt: longAgo }).where(eq(EvenPhoto.id, id));
+    const [bensOld, bens] = [await pick(ben, groupId), await pick(ben, groupId)];
+    await age([old, saved, bensOld]);
 
     await pick(ann, groupId);
-    expect(filesOf(old)).toEqual([false, false]);
-    expect(await world.db.select().from(EvenPhoto).where(eq(EvenPhoto.id, old))).toEqual([]);
-    // One that is on an expense stays, and so do a new one and somebody else's.
+    // Whoever picked it: Ben may never add a photo again.
+    for (const id of [old, bensOld]) expect(filesOf(id)).toEqual([false, false]);
+    expect(await rowsOf([old, bensOld])).toEqual([]);
+    // One that is on an expense stays, and so do the new ones.
     for (const id of [kept, saved, bens]) expect(filesOf(id)).toEqual([true, true]);
 
     for (let count = 0; count < 20; count++) await pick(ann, groupId);
     const waiting = await world.db.select().from(EvenPhoto).where(eq(EvenPhoto.groupId, groupId));
     expect(waiting.filter((photo) => !photo.entryId && photo.id !== bens)).toHaveLength(20);
     expect(filesOf(kept)).toEqual([false, false]);
+    expect(filesOf(bens)).toEqual([true, true]);
+  });
+
+  it("takes away the waiting photos of people who have left, 50 with each new photo", async () => {
+    const { groupId, idOf, ben } = await trip();
+    const eve = await world.account("Eve");
+    const alone = await makeGroup(eve);
+    const [bens, eves] = [await pick(ben, groupId), await pick(eve, alone.groupId)];
+    await ben.api.group.leave({ groupId });
+    await eve.api.account.delete();
+    // Eve's group went with her account, and its photo with the group.
+    expect(filesOf(eves)).toEqual([false, false]);
+    expect(filesOf(bens)).toEqual([true, true]);
+
+    // Ben never adds a photo again, and more than one run's worth waits with his.
+    const more = Array.from({ length: 54 }, () => newId());
+    await world.db
+      .insert(EvenPhoto)
+      .values(more.map((id) => ({ id, groupId, memberId: idOf("Ben") })));
+    await age([bens, ...more]);
+    await pick(ann, groupId);
+    expect(await rowsOf([bens, ...more])).toHaveLength(5);
+    await pick(ann, groupId);
+    expect(await rowsOf([bens, ...more])).toEqual([]);
+    expect(filesOf(bens)).toEqual([false, false]);
+  });
+
+  it("leaves no file behind when one of a photo's two files does not arrive", async () => {
+    const { groupId } = await trip();
+    const failing: PhotoStore = {
+      ...world.store,
+      async put(name, bytes) {
+        if (name.endsWith("-tile")) throw new Error("The bucket is down");
+        // The photo itself arrives after its small copy has failed.
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        await world.store.put(name, bytes);
+      },
+    };
+    const before = {
+      files: world.store.files.size,
+      rows: (await world.db.select().from(EvenPhoto)).length,
+    };
+    await expect(pick(ann, groupId, failing)).rejects.toThrow("The bucket is down");
+    expect(world.store.files.size).toBe(before.files);
+    expect(await world.db.select().from(EvenPhoto)).toHaveLength(before.rows);
+  });
+
+  it("deletes files 20 at a time, and goes on past one that fails", async () => {
+    const files = new Set(
+      Array.from({ length: 45 }, () => newId()).flatMap((id) => [id, `${id}-tile`]),
+    );
+    const ids = [...files].filter((name) => !name.endsWith("-tile"));
+    const stuck = `${ids[7]}-tile`;
+    let now = 0;
+    let most = 0;
+    const store: PhotoStore = {
+      ...world.store,
+      async delete(name) {
+        most = Math.max(most, ++now);
+        await new Promise((resolve) => setTimeout(resolve, 2));
+        now--;
+        if (name === stuck) throw new Error("The bucket is down");
+        files.delete(name);
+      },
+    };
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    await dropFiles(store, ids);
+    expect(most).toBe(20);
+    expect([...files]).toEqual([stuck]);
+    expect(log).toHaveBeenCalledWith("Even could not delete these files of photos", [stuck]);
+    log.mockRestore();
   });
 
   it("refuses a file that is not a JPEG, and one that is too big", async () => {
@@ -292,6 +379,64 @@ describe("photos", () => {
     expect(filesOf(gone)).toEqual([false, false]);
     // The other group is still Ann's, with everything in it.
     expect(await read(ann, stays)).not.toBeNull();
+  });
+
+  it("takes a form that sends no photos: none on a new expense, the same ones on an edit", async () => {
+    const { groupId, dinner } = await trip();
+    // A form that was open before Even had photos.
+    const { photos: _, ...old } = dinner([]) as ReturnType<typeof dinner> & { photos: string[] };
+    const fresh = newId();
+    await ann.api.entry.add({ groupId, entryId: fresh, entry: old });
+    expect((await ann.api.entry.read({ groupId, entryId: fresh })).photos).toEqual([]);
+
+    const photo = await pick(ann, groupId);
+    const entryId = newId();
+    await ann.api.entry.add({ groupId, entryId, entry: dinner([photo]) });
+    await ann.api.entry.change({ groupId, entryId, version: 1, entry: { ...old, note: "Late" } });
+    const entry = await ann.api.entry.read({ groupId, entryId });
+    expect([entry.version, entry.note]).toEqual([2, "Late"]);
+    expect(entry.photos.map(({ id }) => id)).toEqual([photo]);
+    const change = entry.activity.at(-1);
+    expect(change?.kind === "change" && change.detail).toEqual([{ field: "note" }]);
+    expect(filesOf(photo)).toEqual([true, true]);
+  });
+
+  it("changes no photo when somebody else saved the expense first", async () => {
+    const { groupId, ben, dinner } = await trip();
+    const [first, second] = [await pick(ann, groupId), await pick(ann, groupId)];
+    const entryId = newId();
+    await ann.api.entry.add({ groupId, entryId, entry: dinner([first, second]) });
+    // Both open the form. Ben saves first.
+    const bens = await pick(ben, groupId);
+    await ben.api.entry.change({ groupId, entryId, version: 1, entry: dinner([first, bens]) });
+    const anns = await pick(ann, groupId);
+    await expect(
+      ann.api.entry.change({ groupId, entryId, version: 1, entry: dinner([second, anns]) }),
+    ).rejects.toMatchObject({ code: "CONFLICT" });
+    const entry = await ann.api.entry.read({ groupId, entryId });
+    expect(entry.photos.map(({ id }) => id)).toEqual([first, bens]);
+    // Ann's new photo still waits for her, so her next try can save it.
+    expect(await rowsOf([anns])).toMatchObject([{ entryId: null }]);
+    for (const id of [first, bens, anns]) expect(filesOf(id)).toEqual([true, true]);
+    await ann.api.entry.change({
+      groupId,
+      entryId,
+      version: 2,
+      entry: dinner([first, bens, anns]),
+    });
+    expect((await ann.api.entry.read({ groupId, entryId })).photos).toHaveLength(3);
+  });
+
+  it("gives a restored expense its photos back", async () => {
+    const { groupId, ben, dinner } = await trip();
+    const photo = await pick(ann, groupId);
+    const entryId = newId();
+    await ann.api.entry.add({ groupId, entryId, entry: dinner([photo]) });
+    await ann.api.entry.delete({ groupId, entryId });
+    await ben.api.entry.restore({ groupId, entryId });
+    const entry = await ann.api.entry.read({ groupId, entryId });
+    expect([entry.isDeleted, entry.photos.map(({ id }) => id)]).toEqual([false, [photo]]);
+    expect(await read(ben, photo)).toEqual(jpeg());
   });
 
   it("leaves photos alone where there is no place to keep them", async () => {

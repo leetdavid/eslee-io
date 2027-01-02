@@ -3,7 +3,6 @@ CREATE TABLE "even_photo" (
 	"group_id" uuid NOT NULL,
 	"entry_id" uuid,
 	"member_id" uuid NOT NULL,
-	"bytes" integer NOT NULL,
 	"created_at" timestamp with time zone DEFAULT now() NOT NULL
 );
 --> statement-breakpoint

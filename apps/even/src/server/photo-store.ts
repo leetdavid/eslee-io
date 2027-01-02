@@ -13,7 +13,7 @@ export type PhotoStore = {
   /** Null when there is no such file. */
   get(name: string): Promise<BodyInit | null>;
   /** A name with no file is not an error. */
-  delete(names: string[]): Promise<void>;
+  delete(name: string): Promise<void>;
 };
 
 type Bucket = {
@@ -25,8 +25,8 @@ type Bucket = {
 };
 
 /** A private bucket that speaks S3, which is what Railway has. */
-function bucketStore(bucket: Bucket): PhotoStore {
-  const client = new AwsClient({ ...bucket, service: "s3", retries: 2 });
+export function bucketStore(bucket: Bucket): PhotoStore {
+  const client = new AwsClient({ ...bucket, service: "s3" });
   // Railway puts the bucket's name in front of the endpoint's host.
   const address = (name: string) => {
     const url = new URL(bucket.endpoint);
@@ -34,26 +34,34 @@ function bucketStore(bucket: Bucket): PhotoStore {
     url.pathname = `/${name}`;
     return url.href;
   };
-  async function send(name: string, init: RequestInit = {}) {
-    const response = await client.fetch(address(name), init);
-    const isMissing = response.status === 404 && init.method !== "PUT";
+  async function send(method: "GET" | "PUT" | "DELETE", name: string, body?: Bytes) {
+    // Only the address and the headers are signed, and the bytes go as they are. A request
+    // built around them would leave in pieces with no length, which a bucket refuses.
+    const headers = body && { "content-type": "image/jpeg" };
+    const signed = await client.sign(address(name), { method, headers });
+    const response = await fetch(signed.url, {
+      method,
+      headers: signed.headers,
+      body,
+      cache: "no-store",
+    });
+    const isMissing = response.status === 404 && method !== "PUT";
     if (!response.ok && !isMissing)
-      throw new Error(`The photo bucket answered ${response.status} to ${init.method ?? "GET"}`);
+      throw new Error(`The photo bucket answered ${response.status} to ${method}`);
     return response;
   }
   return {
     async put(name, bytes) {
-      const headers = { "content-type": "image/jpeg" };
-      await send(name, { method: "PUT", headers, body: bytes });
+      await send("PUT", name, bytes);
     },
     async get(name) {
-      const response = await send(name);
+      const response = await send("GET", name);
       if (response.ok) return response.body;
       await response.body?.cancel();
       return null;
     },
-    async delete(names) {
-      await Promise.all(names.map((name) => send(name, { method: "DELETE" })));
+    async delete(name) {
+      await (await send("DELETE", name)).body?.cancel();
     },
   };
 }
@@ -66,9 +74,7 @@ function diskStore(directory: string): PhotoStore {
       await writeFile(join(directory, name), bytes);
     },
     get: (name) => readFile(join(directory, name)).catch(() => null),
-    async delete(names) {
-      await Promise.all(names.map((name) => rm(join(directory, name), { force: true })));
-    },
+    delete: (name) => rm(join(directory, name), { force: true }),
   };
 }
 
@@ -81,8 +87,8 @@ export function memoryStore(): PhotoStore & { files: Map<string, Bytes> } {
       files.set(name, bytes);
     },
     get: async (name) => files.get(name) ?? null,
-    async delete(names) {
-      for (const name of names) files.delete(name);
+    async delete(name) {
+      files.delete(name);
     },
   };
 }

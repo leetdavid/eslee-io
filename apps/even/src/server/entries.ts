@@ -30,6 +30,7 @@ const columns = (entry: EntryInput) => ({
   split: entry.kind === "expense" ? entry.split.mode : ("exact" as const),
 });
 
+/** The photos an entry is to have. Undefined, from a form that knows no photos, changes none. */
 const photosFor = (entry: EntryInput) => (entry.kind === "expense" ? entry.photos : []);
 
 /** The rows that say who paid and who owes, or the reason there are none. */
@@ -92,7 +93,7 @@ export async function addEntry(
       if (
         same.kind !== wanted.kind ||
         differences(same, saved, wanted, shares).length > 0 ||
-        (store && !(await hasPhotos(tx, id, photosFor(entry))))
+        (store && !(await hasPhotos(tx, id, photosFor(entry) ?? [])))
       )
         throw new TRPCError({
           code: "CONFLICT",
@@ -103,7 +104,7 @@ export async function addEntry(
     }
     await tx.insert(EvenShare).values(shares.map((share) => ({ entryId: id, ...share })));
     await tx.insert(EvenChange).values({ entryId: id, memberId: me.id, action: "added" });
-    if (store) await setPhotos(tx, me, id, photosFor(entry));
+    if (store) await setPhotos(tx, me, id, photosFor(entry) ?? []);
   });
 }
 
@@ -130,7 +131,8 @@ export async function changeEntry(
     const after = { ...before, ...columns(entry) };
     const detail = differences(before, sharesBefore, after, shares);
     // Without a place to keep photos, the ones an expense has are left alone.
-    const photos = store ? await setPhotos(tx, me, id, photosFor(entry)) : null;
+    const wanted = photosFor(entry);
+    const photos = store && wanted ? await setPhotos(tx, me, id, wanted) : null;
     if (photos && photos.added + photos.removed.length > 0)
       detail.push({ field: "photos", added: photos.added, removed: photos.removed.length });
     if (detail.length === 0) return [];

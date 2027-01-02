@@ -17,7 +17,7 @@ import {
   requireFewGroups,
 } from "@/server/members";
 import type { PhotoStore } from "@/server/photo-store";
-import { dropFiles, photosIn } from "@/server/photos";
+import { dropFiles, takePhotosOf } from "@/server/photos";
 
 export type Person = {
   id: string;
@@ -232,8 +232,9 @@ export async function changeGroup(
 /** The group's photos go with it: their rows with the group, their files after that. */
 export async function deleteGroup(db: Database, store: PhotoStore | null, me: Me) {
   const photos = await db.transaction(async (tx) => {
+    // The lock keeps new photos out of the group from here on.
     await lockAsAdmin(tx, me);
-    const photos = await photosIn(tx, [me.groupId]);
+    const photos = await takePhotosOf(tx, [me.groupId]);
     await tx.delete(EvenGroup).where(eq(EvenGroup.id, me.groupId));
     return photos;
   });

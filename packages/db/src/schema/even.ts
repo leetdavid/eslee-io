@@ -144,8 +144,6 @@ export const EvenPhoto = pgTable(
     memberId: uuid("member_id")
       .notNull()
       .references(() => EvenMember.id, { onDelete: "cascade" }),
-    // Of the photo itself, without its small copy.
-    bytes: integer("bytes").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   },
   (table) => [

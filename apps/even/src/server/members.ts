@@ -8,7 +8,7 @@ import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Net } from "@/lib/balances";
 import type { Database } from "@/server/database";
 import type { PhotoStore } from "@/server/photo-store";
-import { dropFiles, photosIn } from "@/server/photos";
+import { dropFiles, takePhotosOf } from "@/server/photos";
 
 export type MemberRow = typeof EvenMember.$inferSelect;
 export type Me = MemberRow & { userId: string };
@@ -249,7 +249,8 @@ export async function deleteAccount(db: Database, store: PhotoStore | null, user
     const deleted: string[] = [];
     for (const membership of memberships)
       if (!(await tryToLeave(tx, { ...membership, userId }))) deleted.push(membership.groupId);
-    const photos = await photosIn(tx, deleted);
+    // `tryToLeave` has locked each of these groups, so no photo comes into them now.
+    const photos = await takePhotosOf(tx, deleted);
     if (deleted.length > 0) await tx.delete(EvenGroup).where(inArray(EvenGroup.id, deleted));
     await tx.delete(user).where(eq(user.id, userId));
     return photos;
