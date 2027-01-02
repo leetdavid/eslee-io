@@ -26,7 +26,14 @@ type Person = RouterOutputs["people"]["list"]["people"][number];
  * A photo on the expense form. It has no id until it has reached Even, no picture until the
  * browser has drawn its small copy, and a problem when it did not get there.
  */
-export type FormPhoto = { key: string; id: string | null; src: string | null; problem?: string };
+export type FormPhoto = {
+  key: string;
+  id: string | null;
+  src: string | null;
+  problem?: string;
+  /** It did not get there at least once. */
+  hasFailed?: boolean;
+};
 
 /** The photos an expense already has, as its form starts with them. */
 export const formPhotos = (entry?: Entry): FormPhoto[] =>
@@ -59,6 +66,20 @@ const addTile =
   "flex aspect-square cursor-pointer flex-col items-center justify-center gap-0.5 rounded-control border border-edge bg-panel font-semibold text-sm leading-[1.2] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ink has-[:focus-visible]:outline-offset-2";
 /** A round mark on a photo. */
 const mark = "grid size-6 place-items-center rounded-full bg-shade/62 text-on-photo";
+
+/**
+ * The button that tries again goes when its photo has arrived. The keyboard then stays on the
+ * photo, where a press does nothing. On the cross, one press more would take the photo off.
+ */
+const stayOnPhoto = (button: HTMLButtonElement) => () => {
+  if (document.activeElement === button) button.parentElement?.focus();
+};
+
+/**
+ * A phone gives a tap that lands on nothing to the nearest button, and on a photo that is the
+ * cross. So the photo takes each tap that misses the cross, and does nothing with it.
+ */
+const takeTap = () => {};
 
 /**
  * The photos of an expense on its form. A photo goes to Even when it is picked, and
@@ -137,7 +158,7 @@ export function PhotosField(props: {
     const result = await upload(photo.shrunk, photo.stop.signal);
     if (photo.stop.signal.aborted) return;
     // A photo that did not get there stays, with what it takes to try again.
-    if ("problem" in result) return change(key, { problem: result.problem });
+    if ("problem" in result) return change(key, { problem: result.problem, hasFailed: true });
     photo.shrunk = undefined;
     change(key, { id: result.id });
   }
@@ -178,6 +199,8 @@ export function PhotosField(props: {
     if (photo) letGo(photo);
     picked.current.delete(key);
     onPhotos((now) => now.filter((one) => one.key !== key));
+    // What the field said was about the photos as they were.
+    setProblem(null);
   }
 
   /** Takes what was picked. The same file can be picked again after it was taken off. */
@@ -198,11 +221,15 @@ export function PhotosField(props: {
           {photos.length} of {MAX_PHOTOS}
         </span>
       </div>
-      <ul className="grid grid-cols-5 gap-2.5">
+      {/* Four to a row on a narrow phone, so a photo is always wider than two crosses. */}
+      <ul className="grid grid-cols-4 gap-2.5 min-[360px]:grid-cols-5">
         {photos.map((photo, index) => (
           <li
             key={photo.key}
-            className="relative aspect-square overflow-hidden rounded-control bg-sunk"
+            // Not a stop for the Tab key: see `stayOnPhoto`.
+            tabIndex={-1}
+            aria-label={`Photo ${index + 1}`}
+            className="relative isolate aspect-square overflow-hidden rounded-control bg-sunk"
           >
             {photo.src && (
               // biome-ignore lint/performance/noImgElement: a photo is read with the person's session, which Next's image service does not have
@@ -218,22 +245,30 @@ export function PhotosField(props: {
                 <span className="sr-only">Photo {index + 1} is on its way to Even.</span>
               </span>
             )}
-            {photo.problem && (
+            {photo.hasFailed && !photo.id ? (
               <button
+                ref={stayOnPhoto}
                 type="button"
                 aria-label={`Try photo ${index + 1} again`}
-                onClick={({ currentTarget }) => {
-                  // This button goes while the photo is on its way, and the cross after it stays.
-                  (currentTarget.nextElementSibling as HTMLElement | null)?.focus();
-                  retry(photo.key);
-                }}
+                // It stays while the photo is on its way again, and so does the keyboard. A
+                // second press then does nothing, and cannot land on the cross.
+                aria-disabled={!photo.problem}
+                onClick={() => photo.problem && retry(photo.key)}
                 // The whole photo tries again. The cross lies over its corner, but not over this mark.
                 className="absolute inset-0 flex items-end justify-center pb-1 -outline-offset-2"
               >
-                <span className={cn(mark, "relative z-10")}>
-                  <RotateCw aria-hidden="true" strokeWidth={2.5} className="size-3.5" />
-                </span>
+                {photo.problem && (
+                  <span className={cn(mark, "relative z-10")}>
+                    <RotateCw aria-hidden="true" strokeWidth={2.5} className="size-3.5" />
+                  </span>
+                )}
               </button>
+            ) : (
+              <span
+                aria-hidden="true"
+                onClick={takeTap}
+                className="absolute inset-0 [-webkit-tap-highlight-color:transparent]"
+              />
             )}
             <button
               type="button"
@@ -243,12 +278,9 @@ export function PhotosField(props: {
                 flushSync(() => remove(photo.key));
                 addInput.current?.focus();
               }}
-              // The cross is small, and the area a finger can hit is not. On a photo that did
-              // not upload it keeps to its corner, and the rest of the photo tries again.
-              className={cn(
-                "absolute top-0 right-0 grid place-items-start justify-items-end p-1",
-                photo.problem ? "size-8" : "size-11",
-              )}
+              // Nothing brings back a photo that was taken off. So the area that takes it off
+              // is the cross and the strip to the photo's corner, and never the photo's middle.
+              className="absolute top-0 right-0 size-7 rounded-bl-xl pt-1 pr-1"
             >
               <span className={mark}>
                 <X aria-hidden="true" strokeWidth={2.5} className="size-3.5" />
@@ -298,7 +330,8 @@ export function PhotosField(props: {
           Photos are going up.
         </p>
       )}
-      {(problem ?? failed?.problem) && <Problem>{problem ?? failed?.problem}</Problem>}
+      {/* A photo that did not upload keeps Save off, so the field says that first. */}
+      {(failed?.problem ?? problem) && <Problem>{failed?.problem ?? problem}</Problem>}
     </fieldset>
   );
 }

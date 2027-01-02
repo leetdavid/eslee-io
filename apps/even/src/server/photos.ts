@@ -198,5 +198,7 @@ export async function dropFiles(store: PhotoStore | null, ids: string[]) {
       break;
     }
   }
-  if (failed.length > 0) console.error("Even could not delete these files of photos", failed);
+  // As one line of text: the log cuts a list short, and it is the only record of these names.
+  if (failed.length > 0)
+    console.error("Even could not delete these files of photos", failed.join(" "));
 }

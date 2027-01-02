@@ -339,7 +339,7 @@ describe("photos", () => {
     await dropFiles(store, ids);
     expect(most).toBe(20);
     expect([...files]).toEqual([stuck]);
-    expect(log).toHaveBeenCalledWith("Even could not delete these files of photos", [stuck]);
+    expect(log).toHaveBeenCalledWith("Even could not delete these files of photos", stuck);
     log.mockRestore();
   });
 
@@ -358,7 +358,7 @@ describe("photos", () => {
     expect(asked).toBe(20);
     expect(log).toHaveBeenCalledWith(
       "Even could not delete these files of photos",
-      ids.flatMap((id) => [id, `${id}-tile`]),
+      ids.flatMap((id) => [id, `${id}-tile`]).join(" "),
     );
     log.mockRestore();
   });
