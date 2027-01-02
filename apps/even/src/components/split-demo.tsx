@@ -2,11 +2,16 @@
 
 import { useState } from "react";
 import { AmountField } from "@/components/amount-field";
-import { SelectField } from "@/components/ui";
+import { SelectField } from "@/components/pickers";
 import { formatMoney, parseAmount } from "@/lib/money";
 import { sharesOf } from "@/lib/split";
 
 const NAMES = ["You", "Theo", "Priya", "Mina", "Sam", "Yuna", "Leo"];
+/** From two people to everybody. */
+const COUNTS = NAMES.slice(1).map((_, index) => ({
+  value: String(index + 2),
+  label: String(index + 2),
+}));
 
 /** The split from the real app, with nothing to save. */
 export function SplitDemo() {
@@ -36,15 +41,10 @@ export function SplitDemo() {
       <SelectField
         id="people"
         label="People"
-        value={count}
-        onChange={(event) => setCount(Number(event.target.value))}
-      >
-        {NAMES.slice(1).map((name, index) => (
-          <option key={name} value={index + 2}>
-            {index + 2}
-          </option>
-        ))}
-      </SelectField>
+        value={String(count)}
+        onChange={(value) => setCount(Number(value))}
+        options={COUNTS}
+      />
       <ul aria-live="polite">
         {shares.map(({ memberId, owed }) => (
           <li

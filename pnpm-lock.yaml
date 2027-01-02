@@ -491,9 +491,15 @@ importers:
       postgres:
         specifier: 'catalog:'
         version: 3.4.5
+      radix-ui:
+        specifier: ^1.4.3
+        version: 1.4.3(@types/react-dom@19.1.4(@types/react@19.1.4))(@types/react@19.1.4)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)
       react:
         specifier: catalog:react19
         version: 19.1.4
+      react-day-picker:
+        specifier: ^9.14.0
+        version: 9.14.0(react@19.1.4)
       react-dom:
         specifier: catalog:react19
         version: 19.1.4(react@19.1.4)

@@ -1,4 +1,3 @@
-import { ChevronDown } from "lucide-react";
 import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
@@ -38,15 +37,21 @@ export function Heading({ className, ...props }: ComponentProps<"h2">) {
   return <h2 {...props} className={cn("wide text-[21px] leading-tight", className)} />;
 }
 
-const box = "w-full rounded-control border border-edge bg-panel px-3.5 aria-invalid:border-owe";
-const lines = "aria-invalid:ring-1 aria-invalid:ring-owe aria-invalid:ring-inset";
+export const box =
+  "w-full rounded-control border border-edge bg-panel px-3.5 aria-invalid:border-owe";
+export const lines = "aria-invalid:ring-1 aria-invalid:ring-owe aria-invalid:ring-inset";
 
-type Labelled = { label: string; problem?: string | null };
+export type Labelled = { label: string; problem?: string | null };
 
-function Field({ id, label, problem, children }: Labelled & { id: string; children: ReactNode }) {
+export function Field({
+  id,
+  label,
+  problem,
+  children,
+}: Labelled & { id: string; children: ReactNode }) {
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="font-semibold text-sm">
+      <label id={`${id}-label`} htmlFor={id} className="font-semibold text-sm">
         {label}
       </label>
       {children}
@@ -55,7 +60,7 @@ function Field({ id, label, problem, children }: Labelled & { id: string; childr
   );
 }
 
-const described = (id: string, problem?: string | null) =>
+export const described = (id: string, problem?: string | null) =>
   problem ? { "aria-invalid": true, "aria-describedby": `${id}-problem` } : {};
 
 export function Problem({ id, children }: { id?: string; children: ReactNode }) {
@@ -99,30 +104,6 @@ export function TextArea({
         id={id}
         className={cn(box, lines, "min-h-21 resize-none py-3 [field-sizing:content]")}
       />
-    </Field>
-  );
-}
-
-export function SelectField({
-  label,
-  problem,
-  id,
-  ...props
-}: ComponentProps<"select"> & Labelled & { id: string }) {
-  return (
-    <Field id={id} label={label} problem={problem}>
-      <span className="relative">
-        <select
-          {...props}
-          {...described(id, problem)}
-          id={id}
-          className={cn(box, lines, "h-12 appearance-none truncate pr-11")}
-        />
-        <ChevronDown
-          aria-hidden="true"
-          className="pointer-events-none absolute top-3.5 right-3.5 size-5"
-        />
-      </span>
     </Field>
   );
 }

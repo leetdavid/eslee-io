@@ -5,7 +5,8 @@ import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { AmountField, tidyAmount } from "@/components/amount-field";
 import { DeleteEntry } from "@/components/delete-entry";
 import { BottomBar } from "@/components/frame";
-import { Button, Problem, SelectField, TextArea, TextField } from "@/components/ui";
+import { DateField, SelectField } from "@/components/pickers";
+import { Button, Problem, TextArea, TextField } from "@/components/ui";
 import { useAfterSave } from "@/components/use-after-save";
 import { CATEGORIES, CATEGORY_NAMES, type Category, guessCategory } from "@/lib/categories";
 import { cn } from "@/lib/cn";
@@ -24,6 +25,11 @@ type Mode = Split["mode"];
 type Typed = Record<string, string>;
 
 const SEVERAL = "several";
+const MODES: { value: Mode; label: string }[] = [
+  { value: "equal", label: "Equally" },
+  { value: "percent", label: "By percent" },
+  { value: "exact", label: "By exact amounts" },
+];
 
 /** Adds an expense to one of your groups, or changes one. */
 export function EntryForm(props: { groups: FormGroup[]; groupId: string; entry?: Entry }) {
@@ -212,15 +218,12 @@ export function EntryForm(props: { groups: FormGroup[]; groupId: string; entry?:
             id="paid-by"
             label="Paid by"
             value={payer || you}
-            onChange={(event) => setPayer(event.target.value)}
-          >
-            {people.map((person) => (
-              <option key={person.id} value={person.id}>
-                {nameOf(person)}
-              </option>
-            ))}
-            {people.length > 1 && <option value={SEVERAL}>Several people</option>}
-          </SelectField>
+            onChange={setPayer}
+            options={[
+              ...people.map((person) => ({ value: person.id, label: nameOf(person) })),
+              ...(people.length > 1 ? [{ value: SEVERAL, label: "Several people" }] : []),
+            ]}
+          />
           {payer === SEVERAL && (
             <Rows label="What each person paid" problem={result.payers} isWrong={wasSent}>
               {people.map((person) => (
@@ -241,12 +244,9 @@ export function EntryForm(props: { groups: FormGroup[]; groupId: string; entry?:
             id="split"
             label="Split"
             value={mode}
-            onChange={(event) => setMode(event.target.value as Mode)}
-          >
-            <option value="equal">Equally</option>
-            <option value="percent">By percent</option>
-            <option value="exact">By exact amounts</option>
-          </SelectField>
+            onChange={(value) => setMode(value as Mode)}
+            options={MODES}
+          />
           <Rows
             label="Shares"
             problem={result.split}
@@ -289,40 +289,29 @@ export function EntryForm(props: { groups: FormGroup[]; groupId: string; entry?:
 
       <div className="flex flex-1 flex-col gap-5">
         <div className="grid grid-cols-2 gap-3">
-          <TextField
+          <DateField
             id="date"
             label="Date"
-            type="date"
             value={date}
-            onChange={(event) => setDate(event.target.value)}
+            onChange={setDate}
             problem={wasSent && !date ? "Choose a date." : null}
           />
           <SelectField
             id="category"
             label="Category"
             value={category}
-            onChange={(event) => setChosenCategory(event.target.value as Category)}
-          >
-            {CATEGORIES.map((one) => (
-              <option key={one} value={one}>
-                {CATEGORY_NAMES[one]}
-              </option>
-            ))}
-          </SelectField>
+            onChange={(value) => setChosenCategory(value as Category)}
+            options={CATEGORIES.map((one) => ({ value: one, label: CATEGORY_NAMES[one] }))}
+          />
         </div>
         {!entry && groups.length > 1 && (
           <SelectField
             id="group"
             label="Group"
             value={groupId}
-            onChange={(event) => changeGroup(event.target.value)}
-          >
-            {groups.map((one) => (
-              <option key={one.id} value={one.id}>
-                {one.name}
-              </option>
-            ))}
-          </SelectField>
+            onChange={changeGroup}
+            options={groups.map((one) => ({ value: one.id, label: one.name }))}
+          />
         )}
         <TextArea
           id="note"

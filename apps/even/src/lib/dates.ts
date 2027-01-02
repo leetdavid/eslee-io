@@ -5,11 +5,14 @@ const utc = (options: Intl.DateTimeFormatOptions) =>
 const asDate = (day: string) => new Date(`${day}T00:00:00Z`);
 
 const shortDay = utc({ day: "numeric", month: "short" });
+const dayWithYear = utc({ day: "numeric", month: "short", year: "numeric" });
 const fullDay = utc({ weekday: "long", day: "numeric", month: "long", year: "numeric" });
 const month = utc({ month: "long", year: "numeric" });
 
 /** "14 Dec" */
 export const formatDay = (day: string) => shortDay.format(asDate(day));
+/** "14 Dec 2026" */
+export const formatDayWithYear = (day: string) => dayWithYear.format(asDate(day));
 /** "Monday 14 December 2026" */
 export const formatFullDay = (day: string) => fullDay.format(asDate(day)).replace(",", "");
 /** "December 2026" */
@@ -19,6 +22,25 @@ export const formatMonth = (day: string) => month.format(asDate(day));
 export function today(now = new Date()): string {
   const pad = (value: number) => String(value).padStart(2, "0");
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** The same day on the person's own calendar, which is what a date picker works in. */
+export function localDate(day: string): Date {
+  const [year = 0, month = 1, date = 1] = day.split("-").map(Number);
+  return new Date(year, month - 1, date);
+}
+
+type WeekInfo = { firstDay: number };
+
+/** The day a week starts on for a language: 0 is Sunday. Sunday when the browser cannot say. */
+export function weekStartsOn(language: string): 0 | 1 | 2 | 3 | 4 | 5 | 6 {
+  const locale = new Intl.Locale(language) as Intl.Locale & {
+    getWeekInfo?: () => WeekInfo;
+    weekInfo?: WeekInfo;
+  };
+  // Intl counts Monday as 1 and Sunday as 7.
+  const firstDay = locale.getWeekInfo?.().firstDay ?? locale.weekInfo?.firstDay ?? 7;
+  return (firstDay % 7) as 0 | 1 | 2 | 3 | 4 | 5 | 6;
 }
 
 export function isDay(text: string): boolean {

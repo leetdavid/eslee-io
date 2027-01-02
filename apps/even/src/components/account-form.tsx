@@ -5,12 +5,18 @@ import { useTheme } from "next-themes";
 import { useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
 import { ConfirmButton } from "@/components/confirm-button";
-import { Button, SelectField, TextField } from "@/components/ui";
+import { SelectField } from "@/components/pickers";
+import { Button, TextField } from "@/components/ui";
 import { useAfterSave } from "@/components/use-after-save";
 import { api, problemOf } from "@/trpc/react";
 
 const auth = createAuthClient();
 const never = () => () => {};
+const THEMES = [
+  { value: "system", label: "Same as this device" },
+  { value: "light", label: "Light" },
+  { value: "dark", label: "Dark" },
+];
 
 async function signOut() {
   await auth.signOut().catch(() => null);
@@ -61,13 +67,10 @@ export function AccountForm(props: { name: string; email: string }) {
       <SelectField
         id="theme"
         label="Theme"
-        value={isHere ? theme : "system"}
-        onChange={(event) => setTheme(event.target.value)}
-      >
-        <option value="system">Same as this device</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
-      </SelectField>
+        value={(isHere && theme) || "system"}
+        onChange={setTheme}
+        options={THEMES}
+      />
       <div className="flex flex-col items-start gap-3">
         <p className="text-muted [overflow-wrap:anywhere]">Signed in as {props.email}</p>
         <Button tone="quiet" onClick={signOut}>
