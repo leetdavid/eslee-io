@@ -120,7 +120,7 @@ describe("expenses and payments", () => {
     });
     await expect(ann.api.entry.add({ groupId, entryId: newId(), entry })).rejects.toMatchObject({
       code: "BAD_REQUEST",
-      message: "HK$1.00 is missing. Shares have to add up to HK$10.00.",
+      message: "Add HK$1.00.",
     });
     expect((await ann.api.group.read({ groupId, count: 30 })).entries).toEqual([]);
   });
