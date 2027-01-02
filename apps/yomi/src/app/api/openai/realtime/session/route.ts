@@ -1,7 +1,11 @@
+import { auth } from "@eslee/auth";
 import { type NextRequest, NextResponse } from "next/server";
 import { env } from "@/env";
 
 export async function POST(req: NextRequest) {
+  const session = await auth.api.getSession({ headers: req.headers });
+  if (!session) return NextResponse.json({ error: "Sign in to use voice chat" }, { status: 401 });
+
   if (!env.OPENAI_API_KEY) {
     return NextResponse.json({ error: "Voice chat is not configured" }, { status: 503 });
   }
