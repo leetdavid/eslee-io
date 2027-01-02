@@ -3,6 +3,7 @@ import "server-only";
 import { TRPCError } from "@trpc/server";
 import { notFound } from "next/navigation";
 import { getDatabase } from "@/server/database";
+import { photoStore } from "@/server/photo-store";
 import { createCaller } from "@/server/router";
 import { currentUser } from "@/server/session";
 
@@ -10,6 +11,7 @@ import { currentUser } from "@/server/session";
 export const api = createCaller(async () => ({
   db: await getDatabase(),
   user: await currentUser(),
+  store: photoStore(),
 }));
 
 /** Shows the "You cannot open this" page for a missing thing, or for an address that is not one. */

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { EntryForm } from "@/components/entry-form";
 import { Sheet } from "@/components/frame";
+import { photoStore } from "@/server/photo-store";
 import { requireUser } from "@/server/session";
 import { api } from "@/trpc/server";
 
@@ -15,7 +16,7 @@ export default async function AddExpense({ params }: { params: Promise<{ groupId
   if (!group) notFound();
   return (
     <Sheet title="Add expense" width="wide" back={{ href: `/app/${groupId}`, label: group.name }}>
-      <EntryForm groups={groups} groupId={groupId} />
+      <EntryForm groups={groups} groupId={groupId} takesPhotos={photoStore() !== null} />
     </Sheet>
   );
 }

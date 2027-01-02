@@ -3,6 +3,7 @@ import { notFound, redirect } from "next/navigation";
 import { EntryForm } from "@/components/entry-form";
 import { Sheet } from "@/components/frame";
 import { PaymentForm } from "@/components/payment-form";
+import { photoStore } from "@/server/photo-store";
 import { requireUser } from "@/server/session";
 import { api, orNotFound } from "@/trpc/server";
 
@@ -23,7 +24,12 @@ export default async function EditEntry({ params }: Props) {
   if (entry.kind === "expense")
     return (
       <Sheet title="Edit expense" width="wide" back={{ href: path, label: entry.title }}>
-        <EntryForm groups={[group]} groupId={groupId} entry={entry} />
+        <EntryForm
+          groups={[group]}
+          groupId={groupId}
+          entry={entry}
+          takesPhotos={photoStore() !== null}
+        />
       </Sheet>
     );
   const from = entry.shares.find((share) => share.paid !== null)?.memberId ?? "";

@@ -129,6 +129,30 @@ export const EvenComment = pgTable(
   (table) => [index("even_comment_entry_idx").on(table.entryId, table.createdAt)],
 );
 
+/** A photo on an expense. Its two files in the bucket are named after its id. */
+export const EvenPhoto = pgTable(
+  "even_photo",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    // The group it was added in, then the group of its expense.
+    groupId: uuid("group_id")
+      .notNull()
+      .references(() => EvenGroup.id, { onDelete: "cascade" }),
+    // Null from when somebody picks the photo until they save the expense.
+    entryId: uuid("entry_id").references(() => EvenEntry.id, { onDelete: "cascade" }),
+    // Who added it.
+    memberId: uuid("member_id")
+      .notNull()
+      .references(() => EvenMember.id, { onDelete: "cascade" }),
+    createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
+  },
+  (table) => [
+    index("even_photo_entry_idx").on(table.entryId),
+    index("even_photo_group_idx").on(table.groupId),
+    index("even_photo_member_idx").on(table.memberId),
+  ],
+);
+
 /** Who added, changed, deleted or restored an entry. */
 export const EvenChange = pgTable(
   "even_change",

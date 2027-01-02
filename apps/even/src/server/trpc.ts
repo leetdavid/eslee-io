@@ -5,9 +5,11 @@ import superjson from "superjson";
 import { ZodError, z } from "zod";
 import type { Database } from "@/server/database";
 import { findMembership, notAdmin } from "@/server/members";
+import type { PhotoStore } from "@/server/photo-store";
 import type { SessionUser } from "@/server/session";
 
-export type Context = { db: Database; user: SessionUser | null };
+/** `store` is null where there is no place to keep photos, and then Even has none. */
+export type Context = { db: Database; user: SessionUser | null; store: PhotoStore | null };
 
 const t = initTRPC.context<Context>().create({
   transformer: superjson,

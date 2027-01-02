@@ -4,8 +4,8 @@ import { useSyncExternalStore } from "react";
 
 const never = () => () => {};
 
-/** A moment in the reader's own time zone, which only their browser knows. */
-export function LocalTime({ at }: { at: Date }) {
+/** A moment in the reader's own time zone, which only their browser knows. `dayOnly` leaves the time out. */
+export function LocalTime({ at, dayOnly }: { at: Date; dayOnly?: boolean }) {
   const isHere = useSyncExternalStore(
     never,
     () => true,
@@ -15,8 +15,7 @@ export function LocalTime({ at }: { at: Date }) {
     day: "numeric",
     month: "short",
     year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
+    ...(dayOnly ? {} : { hour: "2-digit", minute: "2-digit" }),
     timeZone: isHere ? undefined : "UTC",
   }).format(at);
   // Until then the line keeps its place without showing another zone's time.

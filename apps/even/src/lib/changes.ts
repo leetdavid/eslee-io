@@ -12,4 +12,5 @@ export type FieldChange =
     }
   | { field: "note" }
   | { field: "payers" }
-  | { field: "split" };
+  | { field: "split" }
+  | { field: "photos"; added: number; removed: number };

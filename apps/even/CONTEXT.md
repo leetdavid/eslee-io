@@ -38,6 +38,10 @@ _Avoid_: bill, cost
 Money one person gave another to settle up. Even records it and never moves money itself.
 _Avoid_: settlement, transfer
 
+**Photo**:
+A picture somebody put on an expense, usually the receipt. An expense has up to five. A payment has none.
+_Avoid_: attachment, image, receipt, upload
+
 **Split**:
 How an expense is divided: equally, by percent or by exact amounts.
 _Avoid_: division, allocation

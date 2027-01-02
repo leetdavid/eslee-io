@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Activity, CommentForm } from "@/components/activity";
 import { Sheet } from "@/components/frame";
+import { PhotoTiles } from "@/components/photos";
 import { RefreshOnReturn } from "@/components/refresh-on-return";
 import { RestoreEntry } from "@/components/restore-entry";
 import { Heading } from "@/components/ui";
@@ -74,6 +75,7 @@ export default async function EntryPage({ params }: Props) {
           {entry.note && (
             <p className="mt-3.5 whitespace-pre-wrap [overflow-wrap:anywhere]">{entry.note}</p>
           )}
+          {entry.photos.length > 0 && <PhotoTiles photos={entry.photos} people={people} />}
           {entry.isDeleted && (
             <div className="mt-3.5 flex flex-col items-start gap-4">
               <p>Deleted. It no longer counts in anyone's balance.</p>

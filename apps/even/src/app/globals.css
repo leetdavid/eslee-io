@@ -48,6 +48,9 @@
   --color-bubble: #f4fbd7;
   --color-owed: var(--owed);
   --color-owe: var(--owe);
+  /* On and over a photo, which has its own colors in both themes. */
+  --color-on-photo: #ffffff;
+  --color-shade: #0b0c0d;
 
   --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
   --text-sm: 14px;

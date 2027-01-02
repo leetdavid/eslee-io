@@ -9,6 +9,8 @@ import type { EntryInput } from "@/lib/entry-input";
 import { type Share, SplitError, sharesOf } from "@/lib/split";
 import type { Database } from "@/server/database";
 import { type Me, membersOf } from "@/server/members";
+import type { PhotoStore } from "@/server/photo-store";
+import { dropFiles, hasPhotos, photosOf, setPhotos } from "@/server/photos";
 
 type EntryRow = typeof EvenEntry.$inferSelect;
 
@@ -27,6 +29,9 @@ const columns = (entry: EntryInput) => ({
   note: entry.note,
   split: entry.kind === "expense" ? entry.split.mode : ("exact" as const),
 });
+
+/** The photos an entry is to have. Undefined, from a form that knows no photos, changes none. */
+const photosFor = (entry: EntryInput) => (entry.kind === "expense" ? entry.photos : []);
 
 /** The rows that say who paid and who owes, or the reason there are none. */
 async function resolveShares(
@@ -65,7 +70,13 @@ async function resolveShares(
  * Adds an entry. Sending the same one again, after a lost answer, adds nothing. If it
  * was changed in between, the person has to know that the first one is what was saved.
  */
-export async function addEntry(db: Database, me: Me, id: string, entry: EntryInput) {
+export async function addEntry(
+  db: Database,
+  store: PhotoStore | null,
+  me: Me,
+  id: string,
+  entry: EntryInput,
+) {
   await db.transaction(async (tx) => {
     const shares = await resolveShares(tx, me, entry, []);
     const added = await tx
@@ -79,7 +90,11 @@ export async function addEntry(db: Database, me: Me, id: string, entry: EntryInp
         throw new TRPCError({ code: "CONFLICT", message: "Open the form again and retry." });
       const saved = (await sharesIn(tx, [id])).get(id) ?? [];
       const wanted = { ...same, ...columns(entry) };
-      if (same.kind !== wanted.kind || differences(same, saved, wanted, shares).length > 0)
+      if (
+        same.kind !== wanted.kind ||
+        differences(same, saved, wanted, shares).length > 0 ||
+        (store && !(await hasPhotos(tx, id, photosFor(entry) ?? [])))
+      )
         throw new TRPCError({
           code: "CONFLICT",
           message:
@@ -89,18 +104,20 @@ export async function addEntry(db: Database, me: Me, id: string, entry: EntryInp
     }
     await tx.insert(EvenShare).values(shares.map((share) => ({ entryId: id, ...share })));
     await tx.insert(EvenChange).values({ entryId: id, memberId: me.id, action: "added" });
+    if (store) await setPhotos(tx, me, id, photosFor(entry) ?? []);
   });
 }
 
 /** Saves an edit, unless somebody else saved one since `version` was read. */
 export async function changeEntry(
   db: Database,
+  store: PhotoStore | null,
   me: Me,
   id: string,
   version: number,
   entry: EntryInput,
 ) {
-  await db.transaction(async (tx) => {
+  const removed = await db.transaction(async (tx) => {
     const [before] = await tx.select().from(EvenEntry).where(inGroup(me, id)).for("update");
     if (!before || before.kind !== entry.kind) throw notFound();
     if (before.version !== version || before.deletedAt)
@@ -113,7 +130,12 @@ export async function changeEntry(
     const shares = await resolveShares(tx, me, entry, sharesBefore);
     const after = { ...before, ...columns(entry) };
     const detail = differences(before, sharesBefore, after, shares);
-    if (detail.length === 0) return;
+    // Without a place to keep photos, the ones an expense has are left alone.
+    const wanted = photosFor(entry);
+    const photos = store && wanted ? await setPhotos(tx, me, id, wanted) : null;
+    if (photos && photos.added + photos.removed.length > 0)
+      detail.push({ field: "photos", added: photos.added, removed: photos.removed.length });
+    if (detail.length === 0) return [];
 
     await tx
       .update(EvenEntry)
@@ -122,7 +144,9 @@ export async function changeEntry(
     await tx.delete(EvenShare).where(eq(EvenShare.entryId, id));
     await tx.insert(EvenShare).values(shares.map((share) => ({ entryId: id, ...share })));
     await tx.insert(EvenChange).values({ entryId: id, memberId: me.id, action: "changed", detail });
+    return photos?.removed ?? [];
   });
+  await dropFiles(store, removed);
 }
 
 function differences(
@@ -234,10 +258,10 @@ const view = (entry: EntryRow) => ({
   category: entry.category as Category,
 });
 
-export async function readEntry(db: Database, me: Me, id: string) {
+export async function readEntry(db: Database, store: PhotoStore | null, me: Me, id: string) {
   const [entry] = await db.select().from(EvenEntry).where(inGroup(me, id));
   if (!entry) throw notFound();
-  const [shares, comments, changes] = await Promise.all([
+  const [shares, comments, changes, photos] = await Promise.all([
     sharesIn(db, [id]),
     db
       .select()
@@ -249,9 +273,11 @@ export async function readEntry(db: Database, me: Me, id: string) {
       .from(EvenChange)
       .where(eq(EvenChange.entryId, id))
       .orderBy(asc(EvenChange.createdAt)),
+    store ? photosOf(db, id) : [],
   ]);
   return {
     ...view(entry),
+    photos,
     note: entry.note,
     split: entry.split,
     version: entry.version,

@@ -3,6 +3,7 @@ import { CATEGORIES } from "@/lib/categories";
 import { isCurrency } from "@/lib/currencies";
 import { isDay } from "@/lib/dates";
 import { MAX_AMOUNT } from "@/lib/money";
+import { MAX_PHOTOS } from "@/lib/photos";
 
 // What the browser sends. The server works out every share itself.
 
@@ -37,6 +38,12 @@ const expense = z.object({
   category: z.enum(CATEGORIES),
   note,
   payers: z.array(z.object({ id: person, amount })).max(200),
+  // Every photo the expense has once it is saved, by id. A form that was open before Even had
+  // photos sends none, and then an expense keeps the photos it has.
+  photos: z
+    .array(z.uuid())
+    .max(MAX_PHOTOS, `An expense can have ${MAX_PHOTOS} photos at most.`)
+    .optional(),
   split: z.discriminatedUnion("mode", [
     z.object({ mode: z.literal("equal"), people: z.array(person).max(200) }),
     z.object({
@@ -58,6 +65,7 @@ const payment = z.object({
   note,
   from: person,
   to: person,
+  photos: z.array(z.uuid()).max(0, "A payment has no photos.").optional(),
 });
 
 export const entryInput = z

@@ -4,6 +4,7 @@ node_modules/
 .turbo/
 .vercel/
 .pglite/
+.photos/
 .env*
 !.env.example
 *.tsbuildinfo

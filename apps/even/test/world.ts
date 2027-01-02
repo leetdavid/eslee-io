@@ -2,21 +2,40 @@ import { randomUUID } from "node:crypto";
 import { user } from "@eslee/db/auth-schema";
 import type { EntryInput } from "@/lib/entry-input";
 import { type Database, openPglite } from "@/server/database";
+import type { Bytes, PhotoStore } from "@/server/photo-store";
 import { createCaller } from "@/server/router";
+
+/** Files of photos kept in memory. `files` is what is in it. */
+function memoryStore(): PhotoStore & { files: Map<string, Bytes> } {
+  const files = new Map<string, Bytes>();
+  return {
+    files,
+    async put(name, bytes) {
+      files.set(name, bytes);
+    },
+    get: async (name) => files.get(name) ?? null,
+    async delete(name) {
+      files.delete(name);
+    },
+  };
+}
 
 /** An empty database with people who have accounts, for tests. */
 export async function openWorld() {
   const db: Database = await openPglite();
+  const store = memoryStore();
   return {
     db,
+    /** Where the files of photos are in tests. */
+    store,
     /** Signs somebody up and returns the API as they see it. */
     async account(name: string) {
       const id = randomUUID();
       const email = `${name.toLowerCase()}-${id}@example.com`;
       await db.insert(user).values({ id, name, email });
-      return { id, name, api: createCaller({ db, user: { id, name, email } }) };
+      return { id, name, api: createCaller({ db, user: { id, name, email }, store }) };
     },
-    stranger: createCaller({ db, user: null }),
+    stranger: createCaller({ db, user: null, store }),
   };
 }
 
@@ -47,6 +66,7 @@ export function expense(
     date: "2026-12-14",
     category: "food",
     note: "",
+    photos: [],
     ...over,
   };
 }
