@@ -15,6 +15,13 @@
       "when": 1798885519021,
       "tag": "0001_photos",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798911682326,
+      "tag": "0002_drop_rate_limit",
+      "breakpoints": true
     }
   ]
 }

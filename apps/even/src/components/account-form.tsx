@@ -1,6 +1,6 @@
 "use client";
 
-import { createAuthClient } from "better-auth/react";
+import { signOut } from "@eslee/auth/client";
 import { useTheme } from "next-themes";
 import { useState, useSyncExternalStore } from "react";
 import { toast } from "sonner";
@@ -10,19 +10,12 @@ import { Button, TextField } from "@/components/ui";
 import { useAfterSave } from "@/components/use-after-save";
 import { api, problemOf } from "@/trpc/react";
 
-const auth = createAuthClient();
 const never = () => () => {};
 const THEMES = [
   { value: "system", label: "Same as this device" },
   { value: "light", label: "Light" },
   { value: "dark", label: "Dark" },
 ];
-
-async function signOut() {
-  await auth.signOut().catch(() => null);
-  // A full load, so nothing rendered for this account is kept.
-  window.location.assign("/");
-}
 
 export function AccountForm(props: { name: string; email: string }) {
   const [name, setName] = useState(props.name);
@@ -40,7 +33,7 @@ export function AccountForm(props: { name: string; email: string }) {
       reload();
     },
   });
-  const remove = api.account.delete.useMutation({ onSuccess: signOut });
+  const remove = api.account.delete.useMutation({ onSuccess: () => signOut("even") });
   return (
     <div className="flex flex-col gap-10 pt-1.5">
       <form
@@ -73,13 +66,13 @@ export function AccountForm(props: { name: string; email: string }) {
       />
       <div className="flex flex-col items-start gap-3">
         <p className="text-muted [overflow-wrap:anywhere]">Signed in as {props.email}</p>
-        <Button tone="quiet" onClick={signOut}>
+        <Button tone="quiet" onClick={() => signOut("even")}>
           Sign out
         </Button>
         <ConfirmButton
           label="Delete account"
           question="Delete your account?"
-          text="Groups that only you can open are deleted. In the others your name, expenses and balance stay, so the sums still work. This cannot be undone."
+          text="Groups that only you can open are deleted. In the others your name, expenses and balance stay, so the sums still work. This cannot be undone. Your sign-in at auth.eslee.io stays, and you can delete it there."
           isPending={remove.isPending || remove.isSuccess}
           problem={remove.error && problemOf(remove.error)}
           onConfirm={() => remove.mutate()}

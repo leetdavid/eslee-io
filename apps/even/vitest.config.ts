@@ -14,8 +14,6 @@ export default defineConfig({
     env: {
       BETTER_AUTH_SECRET: "only-for-tests-only-for-tests-only-for-tests",
       BETTER_AUTH_URL: "http://localhost:3013",
-      GOOGLE_CLIENT_ID: "google-client-for-tests",
-      GOOGLE_CLIENT_SECRET: "only-for-tests",
     },
   },
 });

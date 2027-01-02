@@ -21,11 +21,6 @@ Use Yomi to save clips of Japanese text and automatically add furigana and trans
 
 ## Sign-in
 
-Email and password always work. Google and GitHub each need a client ID and secret in the Vercel project `yomi-eslee-io`. Without them that button is hidden. A new value takes effect at the next deployment.
+People sign in at [auth.eslee.io](../auth), and Yomi keeps its own people and sessions in the shared database. [`packages/auth`](../../packages/auth/README.md) is what the two agree on. The app needs `BETTER_AUTH_URL` and `BETTER_AUTH_SECRET`, and no keys of Google or GitHub.
 
-| Provider | Variables | Redirect address |
-| --- | --- | --- |
-| Google | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | `https://yomi.eslee.io/api/auth/callback/google` |
-| GitHub | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | `https://yomi.eslee.io/api/auth/callback/github` |
-
-Yomi sends no email to check an address. So when somebody first signs in with Google or GitHub, a password that was set for the same address before stops working.
+To sign in locally, also start `pnpm --filter @eslee/auth-server dev`. It prints the code for any address you enter.

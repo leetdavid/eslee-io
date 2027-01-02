@@ -3,7 +3,7 @@ import { Balances } from "@/components/balance";
 import { Level } from "@/components/level";
 import { Wordmark } from "@/components/mark";
 import { SplitDemo } from "@/components/split-demo";
-import { ButtonLink } from "@/components/ui";
+import { SignInLink } from "@/components/ui";
 import { formatMoney } from "@/lib/money";
 
 const website = {
@@ -38,9 +38,7 @@ export default function Landing() {
       />
       <header className={`${column} flex min-h-17 items-center justify-between lg:min-h-21`}>
         <Wordmark />
-        <ButtonLink tone="quiet" href="/sign-in">
-          Sign in
-        </ButtonLink>
+        <SignInLink tone="quiet">Sign in</SignInLink>
       </header>
       <main>
         <div className={`${column} pt-8 pb-10 lg:pt-15 lg:pb-18`}>
@@ -54,7 +52,7 @@ export default function Landing() {
               Add what you paid and who it was for. Even works out the payments that settle the
               group. It is free, and friends join with a link.
             </p>
-            <ButtonLink href="/sign-in?create">Start a group</ButtonLink>
+            <SignInLink>Start a group</SignInLink>
           </div>
         </div>
         <Level />

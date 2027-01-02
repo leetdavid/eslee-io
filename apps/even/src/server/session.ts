@@ -18,7 +18,7 @@ export async function userFrom(requestHeaders: Headers): Promise<SessionUser | n
 /** The signed-in person, looked up once per request. */
 export const currentUser = cache(async () => userFrom(await headers()));
 
-/** Sends people who are not signed in to the sign-in page, and back here after it. */
+/** Sends people who are not signed in to sign in, and back here after it. */
 export async function requireUser(path: string): Promise<SessionUser> {
   const user = await currentUser();
   if (!user) redirect(`/sign-in?next=${encodeURIComponent(path)}`);

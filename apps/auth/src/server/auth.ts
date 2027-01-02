@@ -6,6 +6,7 @@ import { APIError, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthMiddleware } from "better-auth/api";
 import { emailOTP, jwt } from "better-auth/plugins";
+import { z } from "zod";
 import { findApp, getApps, isLocal } from "@/lib/apps";
 import { isOverLimit } from "@/server/code-limits";
 import { type Database, getDatabase } from "@/server/database";
@@ -16,6 +17,7 @@ const MINUTE = 60;
 const VISITOR = "x-vercel-forwarded-for";
 const SEND_CODE = "/email-otp/send-verification-otp";
 const SCOPES = ["openid", "profile", "email"];
+const ADDRESS = z.email().max(320).toLowerCase();
 
 /**
  * Requests for a code whose email did not go out. Better Auth only writes such a problem to its
@@ -56,7 +58,8 @@ export async function createAuth(db: Database) {
         if (path !== SEND_CODE) return;
         // Better Auth also makes codes for things that do not exist here, such as a new password.
         if (body?.type !== "sign-in") throw new APIError("BAD_REQUEST");
-        const email = String(body.email).toLowerCase();
+        const { data: email } = ADDRESS.safeParse(body.email);
+        if (!email) throw new APIError("BAD_REQUEST", { code: "INVALID_EMAIL" });
         if (await isOverLimit(db, email, headers?.get(VISITOR) ?? ""))
           throw new APIError("TOO_MANY_REQUESTS", { code: "NO_MORE_CODES" });
       }),

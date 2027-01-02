@@ -1,5 +1,6 @@
 "use client";
 
+import { signOut } from "@eslee/auth/client";
 import {
   CircleUserRoundIcon,
   EllipsisVerticalIcon,
@@ -32,7 +33,6 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from "@/components/ui/sidebar";
-import { signOut } from "@/lib/auth-client";
 
 export function NavUser({
   user,
@@ -47,11 +47,9 @@ export function NavUser({
   const router = useRouter();
   const { theme, setTheme } = useTheme();
 
-  const handleSignOut = async () => {
+  const handleSignOut = () => {
     if (isMobile) setOpenMobile(false);
-    await signOut();
-    router.push("/login");
-    router.refresh();
+    void signOut("yomi");
   };
 
   const getInitials = (name: string) => {

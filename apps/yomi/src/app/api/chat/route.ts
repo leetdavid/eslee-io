@@ -1,8 +1,8 @@
 import { google } from "@ai-sdk/google";
-import { auth } from "@eslee/auth";
 import { stepCountIs, streamText, tool } from "ai";
 import type { NextRequest } from "next/server";
 import { z } from "zod";
+import { auth } from "@/server/auth";
 import { db } from "@/server/db";
 import { clips } from "@/server/db/schema";
 

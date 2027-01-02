@@ -33,6 +33,17 @@ export function ButtonLink({
   return <Link {...props} className={button(tone, className)} />;
 }
 
+/** Leaves for auth.eslee.io, and comes back to `next`. A `Link` would try to load that ahead. */
+export function SignInLink(props: Tone & { next?: string; children: ReactNode }) {
+  const { tone = "primary", next, children } = props;
+  const href = next ? `/sign-in?${new URLSearchParams({ next })}` : "/sign-in";
+  return (
+    <a href={href} className={button(tone)}>
+      {children}
+    </a>
+  );
+}
+
 export function Heading({ className, ...props }: ComponentProps<"h2">) {
   return <h2 {...props} className={cn("wide text-[21px] leading-tight", className)} />;
 }

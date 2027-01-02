@@ -1,6 +1,6 @@
-import { auth } from "@eslee/auth";
 import { type NextRequest, NextResponse } from "next/server";
 import { env } from "@/env";
+import { auth } from "@/server/auth";
 
 export async function POST(req: NextRequest) {
   const session = await auth.api.getSession({ headers: req.headers });
