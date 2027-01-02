@@ -123,9 +123,11 @@ export function sharesOf(input: {
     }));
 }
 
+/** What a list says when there is no total for it to add up to. */
+export const NO_AMOUNT = "Enter the amount first.";
+
 /** What to type next, with the exact amount: the line under a list that does not add up. */
 function offBy(total: number, target: number, show: (value: number) => string): string {
-  // Nothing can add up to a total that nobody typed yet.
-  if (target === 0) return "Enter the amount first.";
+  if (target === 0) return NO_AMOUNT;
   return total < target ? `Add ${show(target - total)}.` : `Remove ${show(total - target)}.`;
 }
