@@ -70,9 +70,10 @@ const mark = "grid size-6 place-items-center rounded-full bg-shade/62 text-on-ph
 /**
  * The button that tries again goes when its photo has arrived. The keyboard then stays on the
  * photo, where a press does nothing. On the cross, one press more would take the photo off.
+ * The page stays where it is: the person can be reading another part of the form by then.
  */
 const stayOnPhoto = (button: HTMLButtonElement) => () => {
-  if (document.activeElement === button) button.parentElement?.focus();
+  if (document.activeElement === button) button.parentElement?.focus({ preventScroll: true });
 };
 
 /**
@@ -98,6 +99,8 @@ export function PhotosField(props: {
   const drawing = useRef(Promise.resolve());
   const sending = useRef(Promise.resolve());
   const picked = useRef(new Map<string, Picked>());
+  /** When a cross last took a photo off, on the clock of the page's events. */
+  const removedAt = useRef(Number.NEGATIVE_INFINITY);
   const failed = photos.find((photo) => photo.problem);
   const isSending = photos.some((photo) => !photo.id && !photo.problem);
 
@@ -221,7 +224,7 @@ export function PhotosField(props: {
           {photos.length} of {MAX_PHOTOS}
         </span>
       </div>
-      {/* Four to a row on a narrow phone, so a photo is always wider than two crosses. */}
+      {/* Four to a row on a narrow phone: on a smaller photo the cross would reach the middle. */}
       <ul className="grid grid-cols-4 gap-2.5 min-[360px]:grid-cols-5">
         {photos.map((photo, index) => (
           <li
@@ -273,7 +276,10 @@ export function PhotosField(props: {
             <button
               type="button"
               aria-label={`Remove photo ${index + 1}`}
-              onClick={() => {
+              onClick={({ timeStamp }) => {
+                // The next photo slides under the finger, and a second quick tap is not for it.
+                if (timeStamp - removedAt.current < 500) return;
+                removedAt.current = timeStamp;
                 // The cross goes with its photo, and the keyboard needs a place to be.
                 flushSync(() => remove(photo.key));
                 addInput.current?.focus();
@@ -331,7 +337,8 @@ export function PhotosField(props: {
         </p>
       )}
       {/* A photo that did not upload keeps Save off, so the field says that first. */}
-      {(failed?.problem ?? problem) && <Problem>{failed?.problem ?? problem}</Problem>}
+      {failed?.problem && <Problem>{failed.problem}</Problem>}
+      {problem && <Problem>{problem}</Problem>}
     </fieldset>
   );
 }
