@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react";
-import { type Ref, Suspense } from "react";
-import { DesktopSelect, NativeOptions, type Option } from "@/components/pickers";
+import type { Ref } from "react";
+import { Desktop, DesktopSelect, NativeOptions, type Option } from "@/components/pickers";
 import { Problem } from "@/components/ui";
 import { useFinePointer } from "@/components/use-fine-pointer";
 import { cn } from "@/lib/cn";
@@ -51,7 +51,7 @@ export function AmountField(props: {
         )}
       >
         {isDesktop ? (
-          <Suspense fallback={native}>
+          <Desktop native={native}>
             <DesktopSelect
               aria-label="Currency"
               className={cn(chip, "[&>svg]:size-[18px]")}
@@ -61,7 +61,7 @@ export function AmountField(props: {
               options={CURRENCY_OPTIONS}
               shown={currency}
             />
-          </Suspense>
+          </Desktop>
         ) : (
           native
         )}

@@ -34,13 +34,18 @@ type WeekInfo = { firstDay: number };
 
 /** The day a week starts on for a language: 0 is Sunday. Sunday when the browser cannot say. */
 export function weekStartsOn(language: string): 0 | 1 | 2 | 3 | 4 | 5 | 6 {
-  const locale = new Intl.Locale(language) as Intl.Locale & {
-    getWeekInfo?: () => WeekInfo;
-    weekInfo?: WeekInfo;
-  };
-  // Intl counts Monday as 1 and Sunday as 7.
-  const firstDay = locale.getWeekInfo?.().firstDay ?? locale.weekInfo?.firstDay ?? 7;
-  return (firstDay % 7) as 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  try {
+    const locale = new Intl.Locale(language) as Intl.Locale & {
+      getWeekInfo?: () => WeekInfo;
+      weekInfo?: WeekInfo;
+    };
+    // Intl counts Monday as 1 and Sunday as 7.
+    const firstDay = locale.getWeekInfo?.().firstDay ?? locale.weekInfo?.firstDay ?? 7;
+    return (firstDay % 7) as 0 | 1 | 2 | 3 | 4 | 5 | 6;
+  } catch {
+    // Intl refuses some tags a browser can report, such as "en-US@posix" or an empty one.
+    return 0;
+  }
 }
 
 export function isDay(text: string): boolean {

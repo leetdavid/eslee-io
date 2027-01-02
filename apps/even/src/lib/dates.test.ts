@@ -34,6 +34,11 @@ describe("dates", () => {
     expect(weekStartsOn("ko-KR")).toBe(0);
   });
 
+  it("starts the week on Sunday for a language Intl refuses", () => {
+    expect(weekStartsOn("en-US@posix")).toBe(0);
+    expect(weekStartsOn("")).toBe(0);
+  });
+
   it("refuses days that do not exist", () => {
     expect(isDay("2028-02-29")).toBe(true);
     for (const text of ["2026-02-29", "2026-13-01", "26-01-01", "2026-1-1", ""])

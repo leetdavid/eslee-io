@@ -27,7 +27,7 @@ export default function DesktopDate(
         <span className="min-w-0 flex-1 truncate">{picked && formatDayWithYear(value)}</span>
         <ChevronDown aria-hidden="true" className="flex-none" />
       </PopoverTrigger>
-      <PopoverContent>
+      <PopoverContent aria-label="Choose a date">
         <Calendar
           mode="single"
           required

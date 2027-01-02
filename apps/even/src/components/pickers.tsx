@@ -1,7 +1,7 @@
 "use client";
 
 import { ChevronDown } from "lucide-react";
-import { lazy, Suspense } from "react";
+import { Component, lazy, type ReactNode, Suspense } from "react";
 import { box, described, Field, type Labelled, lines } from "@/components/ui";
 import { useFinePointer } from "@/components/use-fine-pointer";
 import { cn } from "@/lib/cn";
@@ -9,13 +9,26 @@ import { cn } from "@/lib/cn";
 export type Option = { value: string; label: string };
 
 // A device with a mouse or trackpad gets Even's own list and calendar. Phones and tablets keep
-// the system's pickers, and so does the page the server sends. The closed field looks the same
-// both ways, so nothing moves when one takes the place of the other.
+// the system's pickers, and so does the page the server sends. The closed field has the same box
+// both ways, so nothing moves when one takes the place of the other. A closed list also looks the
+// same. A closed date does not: the native field writes the day the browser's way, with its own icon.
 //
-// Phones never download the list and the calendar: each is loaded when a desktop first shows it,
-// and the native control stands in until then.
+// Phones never download the list and the calendar: each is loaded when a desktop first shows it.
 export const DesktopSelect = lazy(() => import("@/components/desktop-select"));
 const DesktopDate = lazy(() => import("@/components/desktop-date"));
+
+/**
+ * The desktop control, with the native one in its place while it loads and when it cannot load
+ * or breaks. A page left open over a deploy asks for a file that is gone, for one.
+ */
+export class Desktop extends Component<{ native: ReactNode; children: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError = () => ({ failed: true });
+  render() {
+    const { native, children } = this.props;
+    return this.state.failed ? native : <Suspense fallback={native}>{children}</Suspense>;
+  }
+}
 
 // 13px and the 1px border put the chevron where the native field has it.
 const closed = "flex h-12 items-center gap-2.5 pr-[13px] text-left [&>svg]:size-5";
@@ -57,7 +70,7 @@ export function SelectField(
   return (
     <Field id={id} label={label} problem={problem}>
       {isDesktop ? (
-        <Suspense fallback={native}>
+        <Desktop native={native}>
           <DesktopSelect
             id={id}
             {...described(id, problem)}
@@ -68,7 +81,7 @@ export function SelectField(
             options={options}
             placeholder={placeholder}
           />
-        </Suspense>
+        </Desktop>
       ) : (
         native
       )}
@@ -104,7 +117,7 @@ export function DateField(
   return (
     <Field id={id} label={label} problem={problem}>
       {isDesktop ? (
-        <Suspense fallback={native}>
+        <Desktop native={native}>
           <DesktopDate
             id={id}
             // A button is named by its label alone, so the day has to be part of the name.
@@ -114,7 +127,7 @@ export function DateField(
             value={value}
             onChange={onChange}
           />
-        </Suspense>
+        </Desktop>
       ) : (
         native
       )}
