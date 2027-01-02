@@ -20,6 +20,7 @@
     "@trpc/client": "catalog:",
     "@trpc/react-query": "catalog:",
     "@trpc/server": "catalog:",
+    "aws4fetch": "^1.0.20",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
     "lucide-react": "^0.475.0",

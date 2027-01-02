@@ -16,6 +16,8 @@ import {
   newInviteToken,
   requireFewGroups,
 } from "@/server/members";
+import type { PhotoStore } from "@/server/photo-store";
+import { dropFiles, photosIn } from "@/server/photos";
 
 export type Person = {
   id: string;
@@ -227,9 +229,13 @@ export async function changeGroup(
   await db.update(EvenGroup).set(input).where(eq(EvenGroup.id, groupId));
 }
 
-export async function deleteGroup(db: Database, me: Me) {
-  await db.transaction(async (tx) => {
+/** The group's photos go with it: their rows with the group, their files after that. */
+export async function deleteGroup(db: Database, store: PhotoStore | null, me: Me) {
+  const photos = await db.transaction(async (tx) => {
     await lockAsAdmin(tx, me);
+    const photos = await photosIn(tx, [me.groupId]);
     await tx.delete(EvenGroup).where(eq(EvenGroup.id, me.groupId));
+    return photos;
   });
+  await dropFiles(store, photos);
 }

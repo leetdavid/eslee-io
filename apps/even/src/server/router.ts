@@ -56,7 +56,7 @@ const groupRouter = createRouter({
       changeGroup(ctx.db, ctx.me.groupId, { name: input.name, currency: input.currency }),
     ),
   leave: memberProcedure.mutation(({ ctx }) => leaveGroup(ctx.db, ctx.me)),
-  delete: adminProcedure.mutation(({ ctx }) => deleteGroup(ctx.db, ctx.me)),
+  delete: adminProcedure.mutation(({ ctx }) => deleteGroup(ctx.db, ctx.store, ctx.me)),
 });
 
 const peopleRouter = createRouter({
@@ -88,14 +88,14 @@ const inviteRouter = createRouter({
 const entryRouter = createRouter({
   read: memberProcedure
     .input(anEntry)
-    .query(({ ctx, input }) => readEntry(ctx.db, ctx.me, input.entryId)),
+    .query(({ ctx, input }) => readEntry(ctx.db, ctx.store, ctx.me, input.entryId)),
   add: memberProcedure
     .input(anEntry.extend({ entry: entryInput }))
-    .mutation(({ ctx, input }) => addEntry(ctx.db, ctx.me, input.entryId, input.entry)),
+    .mutation(({ ctx, input }) => addEntry(ctx.db, ctx.store, ctx.me, input.entryId, input.entry)),
   change: memberProcedure
     .input(anEntry.extend({ version: z.int(), entry: entryInput }))
     .mutation(({ ctx, input }) =>
-      changeEntry(ctx.db, ctx.me, input.entryId, input.version, input.entry),
+      changeEntry(ctx.db, ctx.store, ctx.me, input.entryId, input.version, input.entry),
     ),
   delete: memberProcedure
     .input(anEntry)
@@ -120,7 +120,7 @@ const accountRouter = createRouter({
   rename: protectedProcedure
     .input(z.object({ name: personName }))
     .mutation(({ ctx, input }) => renameAccount(ctx.db, ctx.user.id, input.name)),
-  delete: protectedProcedure.mutation(({ ctx }) => deleteAccount(ctx.db, ctx.user.id)),
+  delete: protectedProcedure.mutation(({ ctx }) => deleteAccount(ctx.db, ctx.store, ctx.user.id)),
 });
 
 export const appRouter = createRouter({

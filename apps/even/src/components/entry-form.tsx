@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { AmountField, tidyAmount } from "@/components/amount-field";
 import { DeleteEntry } from "@/components/delete-entry";
 import { BottomBar } from "@/components/frame";
+import { formPhotos, PhotosField } from "@/components/photos";
 import { DateField, SelectField } from "@/components/pickers";
 import { Button, Problem, TextArea, TextField } from "@/components/ui";
 import { useAfterSave } from "@/components/use-after-save";
@@ -32,8 +33,14 @@ const MODES: { value: Mode; label: string }[] = [
 ];
 
 /** Adds an expense to one of your groups, or changes one. */
-export function EntryForm(props: { groups: FormGroup[]; groupId: string; entry?: Entry }) {
-  const { groups, entry } = props;
+export function EntryForm(props: {
+  groups: FormGroup[];
+  groupId: string;
+  entry?: Entry;
+  /** False where Even has no place to keep photos. */
+  takesPhotos: boolean;
+}) {
+  const { groups, entry, takesPhotos } = props;
   const [groupId, setGroupId] = useState(props.groupId);
   const group = groups.find((one) => one.id === groupId) ?? groups[0];
   if (!group) throw new Error("There is no group to add to");
@@ -58,6 +65,7 @@ export function EntryForm(props: { groups: FormGroup[]; groupId: string; entry?:
   const [chosenCategory, setChosenCategory] = useState<Category | undefined>(entry?.category);
   const category = chosenCategory ?? guessCategory(title);
   const [note, setNote] = useState(entry?.note ?? "");
+  const [photos, setPhotos] = useState(() => formPhotos(entry));
   const [wasSent, setWasSent] = useState(false);
   const [id] = useState(() => entry?.id ?? newId());
   const amountRef = useRef<HTMLInputElement>(null);
@@ -72,7 +80,8 @@ export function EntryForm(props: { groups: FormGroup[]; groupId: string; entry?:
   const change = api.entry.change.useMutation({ onSuccess: () => goTo(back) });
   const save = entry ? change : add;
   const isConflict = change.error?.data?.code === "CONFLICT";
-  const isBusy = save.isPending || save.isSuccess || isLeaving;
+  // An expense is saved with photos that have reached Even, so it waits for the last one.
+  const isBusy = save.isPending || save.isSuccess || isLeaving || photos.some((photo) => !photo.id);
 
   const parsed = parseAmount(amountText, currency);
   const amount = "amount" in parsed ? parsed.amount : 0;
@@ -176,6 +185,7 @@ export function EntryForm(props: { groups: FormGroup[]; groupId: string; entry?:
       note,
       payers,
       split,
+      photos: photos.flatMap(({ id }) => (id ? [id] : [])),
     };
     if (entry) change.mutate({ groupId, entryId: id, version: entry.version, entry: input });
     else add.mutate({ groupId, entryId: id, entry: input });
@@ -320,6 +330,7 @@ export function EntryForm(props: { groups: FormGroup[]; groupId: string; entry?:
           value={note}
           onChange={(event) => setNote(event.target.value)}
         />
+        {takesPhotos && <PhotosField groupId={groupId} photos={photos} onPhotos={setPhotos} />}
         {entry && (
           <div className="lg:hidden">
             <DeleteEntry groupId={group.id} entry={entry} />

@@ -1,21 +1,15 @@
 import { fetchRequestHandler } from "@trpc/server/adapters/fetch";
 import { getDatabase } from "@/server/database";
+import { photoStore } from "@/server/photo-store";
 import { appRouter } from "@/server/router";
+import { isFromHere } from "@/server/same-origin";
 import { userFrom } from "@/server/session";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 async function handler(request: Request) {
-  const origin = request.headers.get("origin");
-  if (origin) {
-    try {
-      if (new URL(origin).host !== request.headers.get("host"))
-        return new Response("Forbidden", { status: 403 });
-    } catch {
-      return new Response("Forbidden", { status: 403 });
-    }
-  }
+  if (!isFromHere(request)) return new Response("Forbidden", { status: 403 });
   if (request.method === "POST") {
     if (!request.headers.get("content-type")?.includes("application/json"))
       return new Response("Use JSON", { status: 415 });
@@ -31,6 +25,7 @@ async function handler(request: Request) {
     createContext: async () => ({
       db: await getDatabase(),
       user: await userFrom(request.headers),
+      store: photoStore(),
     }),
     onError({ error, path }) {
       if (error.code === "INTERNAL_SERVER_ERROR") console.error(`Even failed at ${path}`, error);

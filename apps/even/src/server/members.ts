@@ -7,6 +7,8 @@ import { TRPCError } from "@trpc/server";
 import { and, asc, eq, inArray, isNotNull, isNull, sql } from "drizzle-orm";
 import type { Net } from "@/lib/balances";
 import type { Database } from "@/server/database";
+import type { PhotoStore } from "@/server/photo-store";
+import { dropFiles, photosIn } from "@/server/photos";
 
 export type MemberRow = typeof EvenMember.$inferSelect;
 export type Me = MemberRow & { userId: string };
@@ -237,18 +239,22 @@ export async function renameAccount(db: Database, userId: string, name: string) 
 }
 
 /** The name stays in shared groups, so their expenses still add up. Groups nobody else can open go. */
-export async function deleteAccount(db: Database, userId: string) {
-  await db.transaction(async (tx) => {
+export async function deleteAccount(db: Database, store: PhotoStore | null, userId: string) {
+  const photos = await db.transaction(async (tx) => {
     const memberships = await tx
       .select()
       .from(EvenMember)
       .where(eq(EvenMember.userId, userId))
       .orderBy(asc(EvenMember.groupId));
+    const deleted: string[] = [];
     for (const membership of memberships)
-      if (!(await tryToLeave(tx, { ...membership, userId })))
-        await tx.delete(EvenGroup).where(eq(EvenGroup.id, membership.groupId));
+      if (!(await tryToLeave(tx, { ...membership, userId }))) deleted.push(membership.groupId);
+    const photos = await photosIn(tx, deleted);
+    if (deleted.length > 0) await tx.delete(EvenGroup).where(inArray(EvenGroup.id, deleted));
     await tx.delete(user).where(eq(user.id, userId));
+    return photos;
   });
+  await dropFiles(store, photos);
 }
 
 /** What the invite page shows. The names still free are only for people who are signed in. */

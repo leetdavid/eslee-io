@@ -13,6 +13,7 @@
 | Persistent volume | instance `ad801a07-c4cb-4d31-969e-eecdef203507` |
 | Public TCP proxy | `384ca6f6-3b7e-4d69-ac8f-599df26ad314`, port 5432, so Vercel can reach the database |
 | Database region | Singapore (`asia-southeast1-eqsg3a`) |
+| Photo bucket | even-photos, `7c997cc7-a2f6-4c73-8ade-a92624c0eaba`, private, region `sin`, in the same Railway project and environment |
 | Vercel team and project | eslee, even, `prj_peJ1ZdrgiRiYNAcWK4MVkq1MZYDI` |
 | Vercel root directory | `apps/even`, Node.js 24 |
 | Function region | `sin1`, close to the database (set in `vercel.json`) |
@@ -28,6 +29,8 @@ Even keeps its accounts and sessions in its own database, not in the shared one.
 | `BETTER_AUTH_SECRET` | production | Signs sessions. A new random string of 32 characters or more, from `openssl rand -base64 32` |
 | `BETTER_AUTH_URL` | production | `https://even.eslee.io` |
 | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | production | Google sign-in. Without both, the Google button is hidden and email sign-in still works |
+| `EVEN_BUCKET_ENDPOINT`, `EVEN_BUCKET_NAME`, `EVEN_BUCKET_ACCESS_KEY_ID`, `EVEN_BUCKET_SECRET_ACCESS_KEY` | production | The bucket that keeps [photos](#photos). Without all four, no screen mentions photos and everything else works |
+| `EVEN_BUCKET_REGION` | none | Only if the bucket's region is not `auto` |
 
 Previews get no database, so only the landing page works there. A build needs none of these variables. Never print the values or commit an env file.
 
@@ -50,6 +53,16 @@ Wait until the new app has been in use for some days, because these steps end th
 
    Keep `even` itself, a `CNAME` to `39df2e0cd4d4aca8.vercel-dns-017.com`. The records with the same names on `eslee.io` belong to another Clerk application, so leave them alone.
 3. The owner deletes the old Neon database and Even's Clerk application. This cannot be undone. The old app only manages tables named `even_*`, so check first that nothing else lives in that database.
+
+## Photos
+
+A photo is a row in `even_photo` and two JPEG files in the bucket, named after the row's id: `<id>` and `<id>-tile`, the small copy that lists show. The browser makes both files before it sends them, so no file is longer than 2000 pixels or carries what a phone writes into a photo. The bucket is private. Even reads and writes it for people, through `/api/photos`, and checks on every request that the person is in the photo's group.
+
+`railway bucket -b even-photos -e production credentials --json` shows the bucket's endpoint, name and two keys. Send each value straight into `vercel env add`, so none is printed. Even puts the bucket's name in front of the endpoint's host, which is Railway's URL style for buckets made since that became its default; the `urlStyle` in that output has to be `virtual`.
+
+A photo that somebody picked waits for its expense with no entry in its row. Even deletes those after a day, and all but the newest 20 per person in a group, when the same person adds the next photo. If the bucket fails while Even deletes files whose rows are already gone, the log has `Even could not delete the files of these photos` with their ids.
+
+Locally, without the four variables, the files go to `apps/even/.photos`.
 
 ## Changing the tables
 

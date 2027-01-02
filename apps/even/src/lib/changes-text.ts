@@ -6,10 +6,21 @@ import { listOf } from "@/lib/names";
 
 /** "changed the amount from ₩580,000 to ₩612,000 and the note", to follow somebody's name. */
 export function changeText(changes: FieldChange[]): string {
-  return `changed ${listOf(changes.map(describe))}`;
+  const fields: string[] = [];
+  const photos: string[] = [];
+  for (const change of changes) {
+    if (change.field !== "photos") fields.push(describe(change));
+    else {
+      if (change.added > 0) photos.push(`added ${count(change.added)}`);
+      if (change.removed > 0) photos.push(`removed ${count(change.removed)}`);
+    }
+  }
+  return listOf([...(fields.length > 0 ? [`changed ${listOf(fields)}`] : []), ...photos]);
 }
 
-function describe(change: FieldChange): string {
+const count = (photos: number) => (photos === 1 ? "a photo" : `${photos} photos`);
+
+function describe(change: Exclude<FieldChange, { field: "photos" }>): string {
   switch (change.field) {
     case "title":
       return `the title from "${change.from}" to "${change.to}"`;
