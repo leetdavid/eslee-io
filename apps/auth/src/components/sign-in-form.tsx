@@ -12,11 +12,18 @@ const auth = createAuthClient({ plugins: [emailOTPClient(), oauthProviderClient(
 
 type Answer = { error: { code?: string; error?: string; status: number } | null };
 
-const PROBLEMS: Record<string, string> = {
+/** What is wrong with the thing somebody typed. */
+const MISTAKES: Record<string, string> = {
   INVALID_EMAIL: "Check the email address.",
   INVALID_OTP: "That code is not right. Check it and try again.",
   OTP_EXPIRED: "That code is too old. Send a new one.",
   TOO_MANY_ATTEMPTS: "That was not right too many times. Send a new code.",
+};
+
+const PROBLEMS: Record<string, string> = {
+  EMAIL_NOT_SENT: "The email did not go out. Try again in a few minutes.",
+  NO_MORE_CODES: "That was the last code for today. Use the one in the newest email.",
+  NO_MORE_EMAILS: "We cannot send more codes today. Use Google, or try again tomorrow.",
 };
 
 export function SignInForm(props: {
@@ -28,15 +35,22 @@ export function SignInForm(props: {
   const { app = "eslee.io", hasGoogle, hasEmail, failed } = props;
   const [email, setEmail] = useState("");
   const [isSent, setIsSent] = useState(false);
+  const [isBack, setIsBack] = useState(false);
   const [note, setNote] = useState("");
+  const [mistake, setMistake] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [googleFailed, setGoogleFailed] = useState(failed);
   const [isBusy, setIsBusy] = useState(false);
 
-  /** Runs one step, and says whether it worked. Anything else ends as a message on the page. */
-  async function run(step: () => Promise<Answer>) {
+  function clear() {
+    setMistake(null);
     setProblem(null);
     setNote("");
+  }
+
+  /** Runs one step, and says whether it worked. Anything else ends as a message on the page. */
+  async function run(step: () => Promise<Answer>) {
+    clear();
     setGoogleFailed(false);
     setIsBusy(true);
     const { error } = await step().catch((): Answer => ({ error: { status: 0 } }));
@@ -44,11 +58,13 @@ export function SignInForm(props: {
     // The app's request works for 10 minutes. After that, only the app can make a new one.
     if (error.error === "invalid_signature") window.location.assign("/problem");
     else setIsBusy(false);
-    setProblem(
-      error.status === 429
-        ? "Too many tries. Wait some minutes, then try again."
-        : (PROBLEMS[error.code ?? ""] ?? "That did not work. Check your connection and try again."),
-    );
+    const code = error.code ?? "";
+    // The codes that were sent still work, so there has to be a place to enter one.
+    if (code === "NO_MORE_CODES") setIsSent(true);
+    if (MISTAKES[code]) setMistake(MISTAKES[code]);
+    else if (PROBLEMS[code]) setProblem(PROBLEMS[code]);
+    else if (error.status === 429) setProblem("Too many tries. Wait some minutes, then try again.");
+    else setProblem("That did not work. Check your connection and try again.");
     return false;
   }
 
@@ -58,7 +74,7 @@ export function SignInForm(props: {
   async function askForCode(event: FormEvent) {
     event.preventDefault();
     if (isBusy) return;
-    if (!email.trim()) return setProblem("Enter your email.");
+    if (!email.trim()) return setMistake("Enter your email.");
     if (!(await sendCode())) return;
     setIsBusy(false);
     setIsSent(true);
@@ -74,7 +90,7 @@ export function SignInForm(props: {
     event.preventDefault();
     if (isBusy) return;
     const otp = String(new FormData(event.currentTarget).get("code")).replace(/\D/g, "");
-    if (otp.length !== 6) return setProblem("Enter the six digits from the email.");
+    if (otp.length !== 6) return setMistake("Enter the six digits from the email.");
     let isLeaving = false;
     const isIn = await run(async () => {
       const answer = await auth.signIn.emailOtp({ email: email.trim(), otp });
@@ -99,9 +115,10 @@ export function SignInForm(props: {
             inputMode="numeric"
             autoComplete="one-time-code"
             autoFocus
-            problem={problem}
+            problem={mistake}
             className="h-16 font-semibold text-[28px] tabular-nums tracking-[0.28em]"
           />
+          {problem && <Problem>{problem}</Problem>}
           <Button type="submit" disabled={isBusy}>
             Sign in to {app}
           </Button>
@@ -113,8 +130,8 @@ export function SignInForm(props: {
           <TextButton
             disabled={isBusy}
             onClick={() => {
-              setProblem(null);
-              setNote("");
+              clear();
+              setIsBack(true);
               setIsSent(false);
             }}
           >
@@ -160,10 +177,12 @@ export function SignInForm(props: {
               type="email"
               label="Email"
               autoComplete="email"
+              autoFocus={isBack}
               value={email}
               onChange={(event) => setEmail(event.target.value)}
-              problem={problem}
+              problem={mistake}
             />
+            {problem && <Problem>{problem}</Problem>}
             <Button type="submit" disabled={isBusy}>
               Email me a code
             </Button>

@@ -93,6 +93,7 @@ catalogs:
 
 overrides:
   '@vercel/blob': 2.6.1
+  kysely: ^0.28.17
 
 importers:
 
@@ -127,16 +128,16 @@ importers:
     dependencies:
       '@better-auth/oauth-provider':
         specifier: 1.7.32
-        version: 1.7.32(5a7700a0efcab81eb57422b872ddf41f)
+        version: 1.7.32(bf35fdf9dd3c74a52648979e27083601)
       '@eslee/db':
         specifier: workspace:*
         version: link:../../packages/db
       better-auth:
         specifier: 1.7.32
-        version: 1.7.32(@opentelemetry/api@1.9.0)(@prisma/client@5.22.0)(@types/react@19.1.4)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4))(pg@8.16.3)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6)))
+        version: 1.7.32(@opentelemetry/api@1.9.0)(@prisma/client@5.22.0)(@types/react@19.1.4)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4))(pg@8.16.3)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(esbuild@0.25.12)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6)))
       drizzle-orm:
         specifier: 'catalog:'
-        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
+        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
       next:
         specifier: 'catalog:'
         version: 15.5.9(@babel/core@7.29.7)(@opentelemetry/api@1.9.0)(babel-plugin-macros@3.1.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4)
@@ -188,7 +189,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.0.0
-        version: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(esbuild@0.25.12)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
+        version: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
 
   apps/auth-proxy:
     dependencies:
@@ -298,7 +299,7 @@ importers:
         version: link:../../packages/payload
       '@payloadcms/db-postgres':
         specifier: catalog:payload
-        version: 3.72.0(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(payload@3.72.0(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@6.0.4))(postgres@3.4.5)
+        version: 3.72.0(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(payload@3.72.0(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@6.0.4))(postgres@3.4.5)
       '@payloadcms/next':
         specifier: catalog:payload
         version: 3.72.0(@types/react@19.1.4)(graphql@16.12.0)(monaco-editor@0.55.1)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4))(payload@3.72.0(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@6.0.4))(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(typescript@5.9.3)
@@ -368,13 +369,13 @@ importers:
         version: 11.0.0-rc.477
       better-auth:
         specifier: 'catalog:'
-        version: 1.4.18(@prisma/client@5.22.0)(better-sqlite3@12.6.2)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.11)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4))(pg@8.16.3)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(esbuild@0.25.12)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6)))
+        version: 1.4.18(@prisma/client@5.22.0)(better-sqlite3@12.6.2)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4))(pg@8.16.3)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6)))
       d3-geo:
         specifier: ^3.1.1
         version: 3.1.1
       drizzle-orm:
         specifier: 'catalog:'
-        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.11)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
+        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
       next:
         specifier: 'catalog:'
         version: 15.5.9(@babel/core@7.29.7)(@opentelemetry/api@1.9.0)(babel-plugin-macros@3.1.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4)
@@ -450,7 +451,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.0.0
-        version: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(esbuild@0.25.12)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
+        version: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
 
   apps/even:
     dependencies:
@@ -474,10 +475,10 @@ importers:
         version: 11.0.0-rc.477
       better-auth:
         specifier: 'catalog:'
-        version: 1.4.18(@prisma/client@5.22.0)(better-sqlite3@12.6.2)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4))(pg@8.16.3)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6)))
+        version: 1.4.18(@prisma/client@5.22.0)(better-sqlite3@12.6.2)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4))(pg@8.16.3)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6)))
       drizzle-orm:
         specifier: 'catalog:'
-        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
+        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
       lucide-react:
         specifier: ^0.475.0
         version: 0.475.0(react@19.1.4)
@@ -544,7 +545,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.0.0
-        version: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(esbuild@0.25.12)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
+        version: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
 
   apps/jev-mbti:
     dependencies:
@@ -592,7 +593,7 @@ importers:
         version: 0.4.0
       drizzle-orm:
         specifier: 'catalog:'
-        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
+        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
       framer-motion:
         specifier: ^14.0.0
         version: 14.0.0(react-dom@19.1.4(react@19.1.4))(react@19.1.4)
@@ -659,7 +660,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.0.0
-        version: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(esbuild@0.25.12)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
+        version: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
 
   apps/lunch:
     dependencies:
@@ -753,7 +754,7 @@ importers:
         version: 4.1.0
       drizzle-orm:
         specifier: 'catalog:'
-        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.11.10)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
+        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.11.10)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
       embla-carousel-react:
         specifier: ^8.6.0
         version: 8.6.0(react@19.1.4)
@@ -883,7 +884,7 @@ importers:
         version: 3.0.0
       drizzle-orm:
         specifier: 'catalog:'
-        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
+        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
       framer-motion:
         specifier: ^14.0.0
         version: 14.0.0(react-dom@19.1.4(react@19.1.4))(react@19.1.4)
@@ -999,7 +1000,7 @@ importers:
         version: 0.4.0
       drizzle-orm:
         specifier: 'catalog:'
-        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
+        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
       framer-motion:
         specifier: ^14.0.0
         version: 14.0.0(react-dom@19.1.4(react@19.1.4))(react@19.1.4)
@@ -1063,7 +1064,7 @@ importers:
         version: 5.9.3
       vitest:
         specifier: ^4.0.0
-        version: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(esbuild@0.25.12)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
+        version: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
 
   apps/www:
     dependencies:
@@ -1211,7 +1212,7 @@ importers:
         version: 6.0.116(zod@4.3.6)
       better-auth:
         specifier: 'catalog:'
-        version: 1.4.18(@prisma/client@5.22.0)(better-sqlite3@12.6.2)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4))(pg@8.16.3)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6)))
+        version: 1.4.18(@prisma/client@5.22.0)(better-sqlite3@12.6.2)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4))(pg@8.16.3)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6)))
       class-variance-authority:
         specifier: ^0.7.1
         version: 0.7.1
@@ -1226,7 +1227,7 @@ importers:
         version: 4.1.0
       drizzle-orm:
         specifier: 'catalog:'
-        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
+        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
       embla-carousel-react:
         specifier: ^8.6.0
         version: 8.6.0(react@19.1.4)
@@ -1329,10 +1330,10 @@ importers:
         version: 0.11.1(typescript@5.9.3)(zod@4.3.6)
       better-auth:
         specifier: 'catalog:'
-        version: 1.4.18(@prisma/client@5.22.0)(better-sqlite3@12.6.2)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)(sass@1.77.4))(pg@8.16.3)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6)))
+        version: 1.4.18(@prisma/client@5.22.0)(better-sqlite3@12.6.2)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)(sass@1.77.4))(pg@8.16.3)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6)))
       drizzle-orm:
         specifier: 'catalog:'
-        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
+        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
       next:
         specifier: 'catalog:'
         version: 15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)(sass@1.77.4)
@@ -1357,10 +1358,10 @@ importers:
     dependencies:
       drizzle-orm:
         specifier: 'catalog:'
-        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
+        version: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
       drizzle-zod:
         specifier: ^0.8.3
-        version: 0.8.3(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(zod@4.3.6)
+        version: 0.8.3(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(zod@4.3.6)
       postgres:
         specifier: 'catalog:'
         version: 3.4.5
@@ -1391,7 +1392,7 @@ importers:
     dependencies:
       '@payloadcms/db-postgres':
         specifier: catalog:payload
-        version: 3.72.0(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(payload@3.72.0(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@6.0.4))(postgres@3.4.5)
+        version: 3.72.0(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(payload@3.72.0(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@6.0.4))(postgres@3.4.5)
       '@payloadcms/next':
         specifier: catalog:payload
         version: 3.72.0(@types/react@19.1.4)(graphql@16.12.0)(monaco-editor@0.55.1)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4))(payload@3.72.0(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@6.0.4))(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(typescript@5.9.3)
@@ -1843,7 +1844,7 @@ packages:
       '@better-fetch/fetch': 1.1.21
       better-call: 1.1.8
       jose: ^6.1.0
-      kysely: ^0.28.5
+      kysely: ^0.28.17
       nanostores: ^1.0.1
 
   '@better-auth/core@1.7.32':
@@ -1854,7 +1855,7 @@ packages:
       '@opentelemetry/api': ^1.9.0
       better-call: ~1.4.5
       jose: ^6.1.0
-      kysely: ^0.28.5 || ^0.29.0
+      kysely: ^0.28.17
       nanostores: ^1.0.1
     peerDependenciesMeta:
       '@opentelemetry/api':
@@ -1875,7 +1876,7 @@ packages:
     peerDependencies:
       '@better-auth/core': ^1.7.32
       '@better-auth/utils': ^0.4.2 || ^0.5.0
-      kysely: ^0.28.17 || ^0.29.0
+      kysely: ^0.28.17
     peerDependenciesMeta:
       kysely:
         optional: true
@@ -6568,7 +6569,7 @@ packages:
       expo-sqlite: '>=14.0.0'
       gel: '>=2'
       knex: '*'
-      kysely: '*'
+      kysely: ^0.28.17
       mysql2: '>=2'
       pg: '>=8'
       postgres: '>=3'
@@ -6660,7 +6661,7 @@ packages:
       expo-sqlite: '>=14.0.0'
       gel: '>=2'
       knex: '*'
-      kysely: '*'
+      kysely: ^0.28.17
       mysql2: '>=2'
       pg: '>=8'
       postgres: '>=3'
@@ -7729,13 +7730,9 @@ packages:
   knitwork@1.1.0:
     resolution: {integrity: sha512-oHnmiBUVHz1V+URE77PNot2lv3QiYU2zQf1JjOVkMt3YDKGbu8NAFr+c4mcNOhdsGrB/VpVbRwPwhiXrPhxQbw==}
 
-  kysely@0.28.11:
-    resolution: {integrity: sha512-zpGIFg0HuoC893rIjYX1BETkVWdDnzTzF5e0kWXJFg5lE0k1/LfNWBejrcnOFu8Q2Rfq/hTDTU7XLUM8QOrpzg==}
+  kysely@0.28.21:
+    resolution: {integrity: sha512-W24mElsohe6sKcJrTXGynjRx/mMtRLTGS7FiIYJOue1ODSUmu/Wj8HaQmEo994VXRK+S7kaRBVKs7nfAtGBiXQ==}
     engines: {node: '>=20.0.0'}
-
-  kysely@0.29.10:
-    resolution: {integrity: sha512-iA90P/U8gpUd2LNn3rm4Y+aZnOdBkN+AWzHHgBPe8tVNC3BtOvmMY1uYngwFSK/bZ71a9b6EXY8hoEwAt2rgNA==}
-    engines: {node: '>=22.0.0'}
 
   lazystream@1.0.1:
     resolution: {integrity: sha512-b94GiNHQNy6JNTrt5w6zNyffMrNkXZb3KTkCZJb2V1xaEGCk093vkZ2jk3tpaeP33/OiXC+WvK9AxUebnf5nbw==}
@@ -11093,80 +11090,80 @@ snapshots:
     optionalDependencies:
       '@types/react': 19.1.4
 
-  '@better-auth/core@1.4.18(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.6))(jose@6.1.3)(kysely@0.28.11)(nanostores@1.1.0)':
+  '@better-auth/core@1.4.18(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.6))(jose@6.1.3)(kysely@0.28.21)(nanostores@1.1.0)':
     dependencies:
       '@better-auth/utils': 0.3.0
       '@better-fetch/fetch': 1.1.21
       '@standard-schema/spec': 1.1.0
       better-call: 1.1.8(zod@4.3.6)
       jose: 6.1.3
-      kysely: 0.28.11
+      kysely: 0.28.21
       nanostores: 1.1.0
       zod: 4.3.6
 
-  '@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)':
+  '@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5)':
     dependencies:
       '@better-auth/utils': 0.5.3
       '@better-fetch/fetch': 1.3.3
       '@standard-schema/spec': 1.1.0
       better-call: 1.4.6(zod@4.6.7)
       jose: 6.3.1
-      kysely: 0.29.10
+      kysely: 0.28.21
       nanostores: 1.5.5
       zod: 4.6.7
     optionalDependencies:
       '@opentelemetry/api': 1.9.0
 
-  '@better-auth/drizzle-adapter@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))':
+  '@better-auth/drizzle-adapter@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))':
     dependencies:
-      '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)
+      '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.3
     optionalDependencies:
-      drizzle-orm: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
+      drizzle-orm: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
 
-  '@better-auth/kysely-adapter@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(kysely@0.29.10)':
+  '@better-auth/kysely-adapter@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(kysely@0.28.21)':
     dependencies:
-      '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)
+      '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.3
     optionalDependencies:
-      kysely: 0.29.10
+      kysely: 0.28.21
 
-  '@better-auth/memory-adapter@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)':
+  '@better-auth/memory-adapter@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5))(@better-auth/utils@0.5.3)':
     dependencies:
-      '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)
+      '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.3
 
-  '@better-auth/mongo-adapter@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)':
+  '@better-auth/mongo-adapter@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5))(@better-auth/utils@0.5.3)':
     dependencies:
-      '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)
+      '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.3
 
-  '@better-auth/oauth-provider@1.7.32(5a7700a0efcab81eb57422b872ddf41f)':
+  '@better-auth/oauth-provider@1.7.32(bf35fdf9dd3c74a52648979e27083601)':
     dependencies:
-      '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)
+      '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.3
       '@better-fetch/fetch': 1.3.3
-      better-auth: 1.7.32(@opentelemetry/api@1.9.0)(@prisma/client@5.22.0)(@types/react@19.1.4)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4))(pg@8.16.3)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6)))
+      better-auth: 1.7.32(@opentelemetry/api@1.9.0)(@prisma/client@5.22.0)(@types/react@19.1.4)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4))(pg@8.16.3)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(esbuild@0.25.12)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6)))
       better-call: 1.4.6(zod@4.6.7)
       jose: 6.3.1
       zod: 4.6.7
 
-  '@better-auth/prisma-adapter@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@prisma/client@5.22.0)':
+  '@better-auth/prisma-adapter@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@prisma/client@5.22.0)':
     dependencies:
-      '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)
+      '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.3
     optionalDependencies:
       '@prisma/client': 5.22.0
 
-  '@better-auth/telemetry@1.4.18(@better-auth/core@1.4.18(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.6))(jose@6.1.3)(kysely@0.28.11)(nanostores@1.1.0))':
+  '@better-auth/telemetry@1.4.18(@better-auth/core@1.4.18(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.6))(jose@6.1.3)(kysely@0.28.21)(nanostores@1.1.0))':
     dependencies:
-      '@better-auth/core': 1.4.18(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.6))(jose@6.1.3)(kysely@0.28.11)(nanostores@1.1.0)
+      '@better-auth/core': 1.4.18(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.6))(jose@6.1.3)(kysely@0.28.21)(nanostores@1.1.0)
       '@better-auth/utils': 0.3.0
       '@better-fetch/fetch': 1.1.21
 
-  '@better-auth/telemetry@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)':
+  '@better-auth/telemetry@1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)':
     dependencies:
-      '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)
+      '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5)
       '@better-auth/utils': 0.5.3
       '@better-fetch/fetch': 1.3.3
 
@@ -12288,13 +12285,13 @@ snapshots:
       '@parcel/watcher-win32-ia32': 2.4.1
       '@parcel/watcher-win32-x64': 2.4.1
 
-  '@payloadcms/db-postgres@3.72.0(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(payload@3.72.0(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@6.0.4))(postgres@3.4.5)':
+  '@payloadcms/db-postgres@3.72.0(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(payload@3.72.0(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@6.0.4))(postgres@3.4.5)':
     dependencies:
-      '@payloadcms/drizzle': 3.72.0(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.10.2)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(payload@3.72.0(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@6.0.4))(pg@8.16.3)(postgres@3.4.5)
+      '@payloadcms/drizzle': 3.72.0(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.10.2)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(payload@3.72.0(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@6.0.4))(pg@8.16.3)(postgres@3.4.5)
       '@types/pg': 8.10.2
       console-table-printer: 2.12.1
       drizzle-kit: 0.31.7
-      drizzle-orm: 0.44.7(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.10.2)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
+      drizzle-orm: 0.44.7(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.10.2)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
       payload: 3.72.0(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@6.0.4)
       pg: 8.16.3
       prompts: 2.4.2
@@ -12331,11 +12328,11 @@ snapshots:
       - sqlite3
       - supports-color
 
-  '@payloadcms/drizzle@3.72.0(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.10.2)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(payload@3.72.0(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@6.0.4))(pg@8.16.3)(postgres@3.4.5)':
+  '@payloadcms/drizzle@3.72.0(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.10.2)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(payload@3.72.0(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@6.0.4))(pg@8.16.3)(postgres@3.4.5)':
     dependencies:
       console-table-printer: 2.12.1
       dequal: 2.0.3
-      drizzle-orm: 0.44.7(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.10.2)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
+      drizzle-orm: 0.44.7(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.10.2)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
       payload: 3.72.0(bufferutil@4.1.0)(graphql@16.12.0)(typescript@5.9.3)(utf-8-validate@6.0.4)
       prompts: 2.4.2
       to-snake-case: 1.0.0
@@ -14510,7 +14507,7 @@ snapshots:
       chai: 6.2.2
       tinyrainbow: 3.2.0
 
-  '@vitest/mocker@4.1.11(vite@8.2.2(@types/node@25.5.0)(esbuild@0.25.12)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))':
+  '@vitest/mocker@4.1.11(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))':
     dependencies:
       '@vitest/spy': 4.1.11
       estree-walker: 3.0.3
@@ -14741,10 +14738,10 @@ snapshots:
 
   basic-ftp@5.0.5: {}
 
-  better-auth@1.4.18(@prisma/client@5.22.0)(better-sqlite3@12.6.2)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.11)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4))(pg@8.16.3)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(esbuild@0.25.12)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))):
+  better-auth@1.4.18(@prisma/client@5.22.0)(better-sqlite3@12.6.2)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4))(pg@8.16.3)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))):
     dependencies:
-      '@better-auth/core': 1.4.18(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.6))(jose@6.1.3)(kysely@0.28.11)(nanostores@1.1.0)
-      '@better-auth/telemetry': 1.4.18(@better-auth/core@1.4.18(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.6))(jose@6.1.3)(kysely@0.28.11)(nanostores@1.1.0))
+      '@better-auth/core': 1.4.18(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.6))(jose@6.1.3)(kysely@0.28.21)(nanostores@1.1.0)
+      '@better-auth/telemetry': 1.4.18(@better-auth/core@1.4.18(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.6))(jose@6.1.3)(kysely@0.28.21)(nanostores@1.1.0))
       '@better-auth/utils': 0.3.0
       '@better-fetch/fetch': 1.1.21
       '@noble/ciphers': 2.1.1
@@ -14752,25 +14749,25 @@ snapshots:
       better-call: 1.1.8(zod@4.3.6)
       defu: 6.1.4
       jose: 6.1.3
-      kysely: 0.28.11
+      kysely: 0.28.21
       nanostores: 1.1.0
       zod: 4.3.6
     optionalDependencies:
       '@prisma/client': 5.22.0
       better-sqlite3: 12.6.2
       drizzle-kit: 0.31.8
-      drizzle-orm: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.11)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
+      drizzle-orm: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
       mysql2: 3.11.3
       next: 15.5.9(@babel/core@7.29.7)(@opentelemetry/api@1.9.0)(babel-plugin-macros@3.1.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4)
       pg: 8.16.3
       react: 19.1.4
       react-dom: 19.1.4(react@19.1.4)
-      vitest: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(esbuild@0.25.12)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
+      vitest: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
 
-  better-auth@1.4.18(@prisma/client@5.22.0)(better-sqlite3@12.6.2)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4))(pg@8.16.3)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))):
+  better-auth@1.4.18(@prisma/client@5.22.0)(better-sqlite3@12.6.2)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)(sass@1.77.4))(pg@8.16.3)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))):
     dependencies:
-      '@better-auth/core': 1.4.18(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.6))(jose@6.1.3)(kysely@0.28.11)(nanostores@1.1.0)
-      '@better-auth/telemetry': 1.4.18(@better-auth/core@1.4.18(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.6))(jose@6.1.3)(kysely@0.28.11)(nanostores@1.1.0))
+      '@better-auth/core': 1.4.18(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.6))(jose@6.1.3)(kysely@0.28.21)(nanostores@1.1.0)
+      '@better-auth/telemetry': 1.4.18(@better-auth/core@1.4.18(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.6))(jose@6.1.3)(kysely@0.28.21)(nanostores@1.1.0))
       '@better-auth/utils': 0.3.0
       '@better-fetch/fetch': 1.1.21
       '@noble/ciphers': 2.1.1
@@ -14778,56 +14775,30 @@ snapshots:
       better-call: 1.1.8(zod@4.3.6)
       defu: 6.1.4
       jose: 6.1.3
-      kysely: 0.28.11
+      kysely: 0.28.21
       nanostores: 1.1.0
       zod: 4.3.6
     optionalDependencies:
       '@prisma/client': 5.22.0
       better-sqlite3: 12.6.2
       drizzle-kit: 0.31.8
-      drizzle-orm: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
-      mysql2: 3.11.3
-      next: 15.5.9(@babel/core@7.29.7)(@opentelemetry/api@1.9.0)(babel-plugin-macros@3.1.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4)
-      pg: 8.16.3
-      react: 19.1.4
-      react-dom: 19.1.4(react@19.1.4)
-      vitest: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(esbuild@0.25.12)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
-
-  better-auth@1.4.18(@prisma/client@5.22.0)(better-sqlite3@12.6.2)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)(sass@1.77.4))(pg@8.16.3)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))):
-    dependencies:
-      '@better-auth/core': 1.4.18(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.6))(jose@6.1.3)(kysely@0.28.11)(nanostores@1.1.0)
-      '@better-auth/telemetry': 1.4.18(@better-auth/core@1.4.18(@better-auth/utils@0.3.0)(@better-fetch/fetch@1.1.21)(better-call@1.1.8(zod@4.3.6))(jose@6.1.3)(kysely@0.28.11)(nanostores@1.1.0))
-      '@better-auth/utils': 0.3.0
-      '@better-fetch/fetch': 1.1.21
-      '@noble/ciphers': 2.1.1
-      '@noble/hashes': 2.0.1
-      better-call: 1.1.8(zod@4.3.6)
-      defu: 6.1.4
-      jose: 6.1.3
-      kysely: 0.28.11
-      nanostores: 1.1.0
-      zod: 4.3.6
-    optionalDependencies:
-      '@prisma/client': 5.22.0
-      better-sqlite3: 12.6.2
-      drizzle-kit: 0.31.8
-      drizzle-orm: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
+      drizzle-orm: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
       mysql2: 3.11.3
       next: 15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.2.5(react@19.2.5))(react@19.2.5)(sass@1.77.4)
       pg: 8.16.3
       react: 19.2.5
       react-dom: 19.2.5(react@19.2.5)
-      vitest: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(esbuild@0.25.12)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
+      vitest: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
 
-  better-auth@1.7.32(@opentelemetry/api@1.9.0)(@prisma/client@5.22.0)(@types/react@19.1.4)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4))(pg@8.16.3)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))):
+  better-auth@1.7.32(@opentelemetry/api@1.9.0)(@prisma/client@5.22.0)(@types/react@19.1.4)(drizzle-kit@0.31.8)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(mysql2@3.11.3)(next@15.5.9(@opentelemetry/api@1.9.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4))(pg@8.16.3)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(esbuild@0.25.12)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))):
     dependencies:
-      '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5)
-      '@better-auth/drizzle-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))
-      '@better-auth/kysely-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(kysely@0.29.10)
-      '@better-auth/memory-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
-      '@better-auth/mongo-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
-      '@better-auth/prisma-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@prisma/client@5.22.0)
-      '@better-auth/telemetry': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.29.10)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)
+      '@better-auth/core': 1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5)
+      '@better-auth/drizzle-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))
+      '@better-auth/kysely-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(kysely@0.28.21)
+      '@better-auth/memory-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
+      '@better-auth/mongo-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5))(@better-auth/utils@0.5.3)
+      '@better-auth/prisma-adapter': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@prisma/client@5.22.0)
+      '@better-auth/telemetry': 1.7.32(@better-auth/core@1.7.32(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)(@opentelemetry/api@1.9.0)(better-call@1.4.6(zod@4.6.7))(jose@6.3.1)(kysely@0.28.21)(nanostores@1.5.5))(@better-auth/utils@0.5.3)(@better-fetch/fetch@1.3.3)
       '@better-auth/utils': 0.5.3
       '@better-fetch/fetch': 1.3.3
       '@noble/ciphers': 2.5.0
@@ -14835,20 +14806,20 @@ snapshots:
       better-call: 1.4.6(zod@4.6.7)
       defu: 6.1.4
       jose: 6.3.1
-      kysely: 0.29.10
+      kysely: 0.28.21
       nanostores: 1.5.5
       zod: 4.6.7
     optionalDependencies:
       '@prisma/client': 5.22.0
       '@types/react': 19.1.4
       drizzle-kit: 0.31.8
-      drizzle-orm: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
+      drizzle-orm: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
       mysql2: 3.11.3
       next: 15.5.9(@babel/core@7.29.7)(@opentelemetry/api@1.9.0)(babel-plugin-macros@3.1.0)(react-dom@19.1.4(react@19.1.4))(react@19.1.4)(sass@1.77.4)
       pg: 8.16.3
       react: 19.1.4
       react-dom: 19.1.4(react@19.1.4)
-      vitest: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(esbuild@0.25.12)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
+      vitest: 4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
     transitivePeerDependencies:
       - '@opentelemetry/api'
 
@@ -15553,7 +15524,7 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  drizzle-orm@0.44.7(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.10.2)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5):
+  drizzle-orm@0.44.7(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.10.2)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5):
     optionalDependencies:
       '@electric-sql/pglite': 0.5.8
       '@neondatabase/serverless': 0.10.0
@@ -15564,12 +15535,12 @@ snapshots:
       '@upstash/redis': 1.38.3
       '@vercel/postgres': 0.10.0(utf-8-validate@6.0.4)
       better-sqlite3: 12.6.2
-      kysely: 0.29.10
+      kysely: 0.28.21
       mysql2: 3.11.3
       pg: 8.16.3
       postgres: 3.4.5
 
-  drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.11.10)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5):
+  drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.11.10)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5):
     optionalDependencies:
       '@electric-sql/pglite': 0.5.8
       '@neondatabase/serverless': 0.10.0
@@ -15580,12 +15551,12 @@ snapshots:
       '@upstash/redis': 1.38.3
       '@vercel/postgres': 0.10.0(utf-8-validate@6.0.4)
       better-sqlite3: 12.6.2
-      kysely: 0.29.10
+      kysely: 0.28.21
       mysql2: 3.11.3
       pg: 8.16.3
       postgres: 3.4.5
 
-  drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.11)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5):
+  drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5):
     optionalDependencies:
       '@electric-sql/pglite': 0.5.8
       '@neondatabase/serverless': 0.10.0
@@ -15596,30 +15567,14 @@ snapshots:
       '@upstash/redis': 1.38.3
       '@vercel/postgres': 0.10.0(utf-8-validate@6.0.4)
       better-sqlite3: 12.6.2
-      kysely: 0.28.11
+      kysely: 0.28.21
       mysql2: 3.11.3
       pg: 8.16.3
       postgres: 3.4.5
 
-  drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5):
-    optionalDependencies:
-      '@electric-sql/pglite': 0.5.8
-      '@neondatabase/serverless': 0.10.0
-      '@opentelemetry/api': 1.9.0
-      '@planetscale/database': 1.19.0
-      '@prisma/client': 5.22.0
-      '@types/pg': 8.16.0
-      '@upstash/redis': 1.38.3
-      '@vercel/postgres': 0.10.0(utf-8-validate@6.0.4)
-      better-sqlite3: 12.6.2
-      kysely: 0.29.10
-      mysql2: 3.11.3
-      pg: 8.16.3
-      postgres: 3.4.5
-
-  drizzle-zod@0.8.3(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(zod@4.3.6):
+  drizzle-zod@0.8.3(drizzle-orm@0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5))(zod@4.3.6):
     dependencies:
-      drizzle-orm: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.29.10)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
+      drizzle-orm: 0.45.1(@electric-sql/pglite@0.5.8)(@neondatabase/serverless@0.10.0)(@opentelemetry/api@1.9.0)(@planetscale/database@1.19.0)(@prisma/client@5.22.0)(@types/pg@8.16.0)(@upstash/redis@1.38.3)(@vercel/postgres@0.10.0(utf-8-validate@6.0.4))(better-sqlite3@12.6.2)(kysely@0.28.21)(mysql2@3.11.3)(pg@8.16.3)(postgres@3.4.5)
       zod: 4.3.6
 
   dunder-proto@1.0.1:
@@ -16730,9 +16685,7 @@ snapshots:
 
   knitwork@1.1.0: {}
 
-  kysely@0.28.11: {}
-
-  kysely@0.29.10: {}
+  kysely@0.28.21: {}
 
   lazystream@1.0.1:
     dependencies:
@@ -19838,10 +19791,10 @@ snapshots:
       terser: 5.34.1
       tsx: 4.20.6
 
-  vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(esbuild@0.25.12)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6)):
+  vitest@4.1.11(@opentelemetry/api@1.9.0)(@types/node@25.5.0)(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6)):
     dependencies:
       '@vitest/expect': 4.1.11
-      '@vitest/mocker': 4.1.11(vite@8.2.2(@types/node@25.5.0)(esbuild@0.25.12)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
+      '@vitest/mocker': 4.1.11(vite@8.2.2(@types/node@25.5.0)(jiti@2.6.1)(sass@1.77.4)(terser@5.34.1)(tsx@4.20.6))
       '@vitest/pretty-format': 4.1.11
       '@vitest/runner': 4.1.11
       '@vitest/snapshot': 4.1.11

@@ -30,9 +30,15 @@ export function TextButton(props: ComponentProps<"button">) {
   );
 }
 
-export function Title({ children }: { children: ReactNode }) {
+const focus = (element: HTMLElement | null) => element?.focus();
+
+/** `isNew` is for a title that appears in place of the button somebody just pressed. */
+export function Title({ isNew, children }: { isNew?: boolean; children: ReactNode }) {
   return (
-    <h1 className="mt-18 font-bold text-[40px] leading-[1.05] tracking-[-0.045em] [overflow-wrap:anywhere] sm:mt-10">
+    <h1
+      {...(isNew && { ref: focus, tabIndex: -1 })}
+      className="mt-18 font-bold text-[40px] leading-[1.05] tracking-[-0.045em] outline-none [overflow-wrap:anywhere] sm:mt-10"
+    >
       {children}
     </h1>
   );

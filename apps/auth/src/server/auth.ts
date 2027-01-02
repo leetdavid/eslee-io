@@ -6,16 +6,21 @@ import { APIError, betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createAuthMiddleware } from "better-auth/api";
 import { emailOTP, jwt } from "better-auth/plugins";
-import { sql } from "drizzle-orm";
 import { findApp, getApps, isLocal } from "@/lib/apps";
+import { whyNoCode } from "@/server/code-limits";
 import { type Database, getDatabase } from "@/server/database";
 import { CODE_LIFETIME, canSendCodes, sendCode } from "@/server/email";
 
 const MINUTE = 60;
-const HOUR = 60 * MINUTE;
-/** How many codes one address gets in an hour, whoever asks for them. */
-const CODES_PER_HOUR = 5;
-const SEND_CODE = "/email-otp/send-verification-otp";
+/** The header in which Vercel gives the address of the visitor. */
+const VISITOR = "x-vercel-forwarded-for";
+const SCOPES = ["openid", "profile", "email"];
+
+/**
+ * Requests for a code that did not end in an email, and why. Better Auth only writes such a
+ * problem to its log and answers that all is well.
+ */
+const notSent = new WeakMap<Request, string>();
 
 export async function createAuth(db: Database) {
   await saveApps(db);
@@ -25,7 +30,14 @@ export async function createAuth(db: Database) {
     database: drizzleAdapter(db, { provider: "pg", schema }),
     socialProviders:
       GOOGLE_CLIENT_ID && GOOGLE_CLIENT_SECRET
-        ? { google: { clientId: GOOGLE_CLIENT_ID, clientSecret: GOOGLE_CLIENT_SECRET } }
+        ? {
+            google: {
+              clientId: GOOGLE_CLIENT_ID,
+              clientSecret: GOOGLE_CLIENT_SECRET,
+              // Else a token that Google gave to anything else with this client opens an account.
+              disableIdTokenSignIn: true,
+            },
+          }
         : {},
     user: {
       deleteUser: { enabled: true },
@@ -39,18 +51,18 @@ export async function createAuth(db: Database) {
       user: { create: { before: async (user) => ({ data: { ...user, name: nameFor(user) } }) } },
     },
     hooks: {
-      before: createAuthMiddleware(async (context) => {
-        if (context.path !== SEND_CODE) return;
-        if (await isOverLimit(db, String(context.body?.email).trim().toLowerCase()))
-          throw new APIError("TOO_MANY_REQUESTS");
+      after: createAuthMiddleware(async ({ request }) => {
+        const code = request && notSent.get(request);
+        if (code) throw new APIError("FAILED_DEPENDENCY", { code });
       }),
     },
-    // Counted per visitor, and friends on one wifi look like one visitor.
+    // Counted per visitor, and friends on one wifi look like one visitor. A count starts again
+    // after a window without any request. Codes have limits of their own.
     rateLimit: {
       enabled: !isLocal(),
       storage: "database",
       customRules: {
-        [SEND_CODE]: { window: HOUR, max: 20 },
+        "/email-otp/send-verification-otp": { window: MINUTE, max: 10 },
         "/sign-in/email-otp": { window: 5 * MINUTE, max: 30 },
         "/sign-in/social": { window: MINUTE, max: 30 },
         "/oauth2/authorize": { window: MINUTE, max: 100 },
@@ -59,30 +71,24 @@ export async function createAuth(db: Database) {
         "/oauth2/userinfo": { window: MINUTE, max: 300 },
       },
     },
-    advanced: { ipAddress: { ipAddressHeaders: ["x-vercel-forwarded-for"] } },
+    advanced: {
+      ipAddress: { ipAddressHeaders: [VISITOR] },
+      // The default, but without this line a test runs with the check off.
+      disableOriginCheck: false,
+    },
     onAPIError: { errorURL: "/problem" },
-    // No page or app uses these.
-    disabledPaths: [
-      "/token",
-      "/update-user",
-      "/email-otp/check-verification-otp",
-      "/email-otp/verify-email",
-      "/email-otp/request-password-reset",
-      "/forget-password/email-otp",
-      "/email-otp/reset-password",
-    ],
     plugins: [
       jwt({ disableSettingJwtHeader: true }),
       oauthProvider({
         loginPage: "/sign-in",
         // Every app here is ours, so nobody is asked for consent.
         consentPage: "/problem",
-        scopes: ["openid", "profile", "email"],
+        scopes: SCOPES,
         grantTypes: ["authorization_code"],
         cachedTrustedClients: new Set(getApps().map((app) => app.id)),
-        clientPrivileges: () => false,
-        // The list in the code decides, also for an app whose row is still in the database.
-        validateRedirectUri: (uri) => getApps().some((app) => app.redirectUri === uri),
+        // An app that is no longer in the list may still have its row in the database.
+        validateRedirectUri: (uri, _, isItsOwn) =>
+          isItsOwn && getApps().some((app) => app.redirectUri === uri),
       }),
       ...(canSendCodes()
         ? [
@@ -92,9 +98,17 @@ export async function createAuth(db: Database) {
               // and asking again does not give more tries at guessing.
               resendStrategy: "reuse",
               storeOTP: "encrypted",
-              async sendVerificationOTP({ email, otp }, context) {
-                const page = URL.parse(context?.headers?.get("referer") ?? "");
-                await sendCode(email, otp, findApp(page?.searchParams.get("client_id"))?.name);
+              async sendVerificationOTP({ email, otp, type }, context) {
+                const request = context?.request;
+                if (!request || type !== "sign-in") return;
+                const { headers } = request;
+                const page = URL.parse(headers.get("referer") ?? "");
+                const app = findApp(page?.searchParams.get("client_id"))?.name;
+                notSent.set(request, "EMAIL_NOT_SENT");
+                const reason = await whyNoCode(db, email, headers.get(VISITOR) ?? "");
+                if (reason) return void notSent.set(request, reason);
+                await sendCode(email, otp, app);
+                notSent.delete(request);
               },
             }),
           ]
@@ -108,55 +122,25 @@ export async function createAuth(db: Database) {
  * the browser that asked for it, and a code only ever goes to the app's own address.
  */
 async function saveApps(db: Database) {
-  await db
-    .insert(schema.oauthClient)
-    .values(
-      getApps().map((app) => ({
-        id: app.id,
-        clientId: app.id,
-        name: app.name,
-        uri: app.url,
-        redirectUris: [app.redirectUri],
-        tokenEndpointAuthMethod: "none",
-        // Only this type may come back to http://localhost.
-        applicationType: isLocal() ? "native" : "web",
-        grantTypes: ["authorization_code"],
-        responseTypes: ["code"],
-        scopes: ["openid", "profile", "email"],
-        requirePKCE: true,
-        skipConsent: true,
-      })),
-    )
-    .onConflictDoUpdate({
-      target: schema.oauthClient.clientId,
-      set: {
-        name: sql`excluded.name`,
-        uri: sql`excluded.uri`,
-        redirectUris: sql`excluded.redirect_uris`,
-        applicationType: sql`excluded.application_type`,
-      },
-    });
-}
-
-/** Counts a request for a code, and says whether this address has had enough of them. */
-async function isOverLimit(db: Database, email: string) {
-  const { rateLimit } = schema;
-  const key = `code|${email.slice(0, 320)}`;
-  const now = Date.now();
-  const isNewHour = sql`${rateLimit.lastRequest} <= ${now - HOUR * 1000}`;
-  const [row] = await db
-    .insert(rateLimit)
-    .values({ id: key, key, count: 1, lastRequest: now })
-    .onConflictDoUpdate({
-      target: rateLimit.key,
-      set: {
-        count: sql`case when ${isNewHour} then 1 else ${rateLimit.count} + 1 end`,
-        // The start of the hour, not the last request: asking again does not make it longer.
-        lastRequest: sql`case when ${isNewHour} then ${now} else ${rateLimit.lastRequest} end`,
-      },
-    })
-    .returning({ count: rateLimit.count });
-  return (row?.count ?? 0) > CODES_PER_HOUR;
+  for (const { id, name, url, redirectUri } of getApps()) {
+    const app = {
+      name,
+      uri: url,
+      redirectUris: [redirectUri],
+      tokenEndpointAuthMethod: "none",
+      // Only this type may come back to http://localhost.
+      applicationType: isLocal() ? "native" : "web",
+      grantTypes: ["authorization_code"],
+      responseTypes: ["code"],
+      scopes: SCOPES,
+      requirePKCE: true,
+      skipConsent: true,
+    };
+    await db
+      .insert(schema.oauthClient)
+      .values({ id, clientId: id, ...app })
+      .onConflictDoUpdate({ target: schema.oauthClient.clientId, set: app });
+  }
 }
 
 /** Somebody who signs in with a code gives no name, so they get the one in their address. */

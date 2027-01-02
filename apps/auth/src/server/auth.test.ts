@@ -1,14 +1,17 @@
 import { createHash, randomBytes } from "node:crypto";
 import { rateLimit, session, user, verification } from "@eslee/db/auth-server";
-import { eq } from "drizzle-orm";
+import { like, notLike } from "drizzle-orm";
 import { NextRequest } from "next/server";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
+import { GET, POST } from "@/app/api/auth/[...all]/route";
 import { GET as signOut } from "@/app/sign-out/route";
 import { type Auth, createAuth } from "./auth";
+import { whyNoCode } from "./code-limits";
 import { type Database, openPglite } from "./database";
 
 const SITE = "https://auth.eslee.io";
 const EVEN = "https://even.eslee.io/api/auth/callback/eslee";
+const SEND_CODE = "/api/auth/email-otp/send-verification-otp";
 
 let db: Database;
 let auth: Auth;
@@ -42,13 +45,17 @@ beforeEach(async () => {
   });
 });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+  vi.useRealTimers();
+});
 
 /** A browser: it keeps its cookies, and shows where an answer sends it. */
 function open() {
   const cookies = new Map<string, string>();
   return async (path: string, body?: object, headers: Record<string, string> = {}) => {
-    const answer = await auth.handler(
+    const answer = await (body ? POST : GET)(
       new Request(new URL(path, SITE), {
         method: body ? "POST" : "GET",
         ...(body && { body: JSON.stringify(body) }),
@@ -99,7 +106,7 @@ async function startAt(browser: Browser) {
 
 const askForCode = (browser: Browser, email: string, oauth_query = "") =>
   browser(
-    "/api/auth/email-otp/send-verification-otp",
+    SEND_CODE,
     { email, type: "sign-in", oauth_query },
     { referer: `${SITE}/sign-in?${oauth_query}` },
   );
@@ -219,7 +226,7 @@ test("a code for an app works once, and only with the secret of the browser that
 test.each([
   ["another address", { redirect_uri: "https://evil.example/callback" }],
   ["another path at the app", { redirect_uri: "https://even.eslee.io/other" }],
-  ["the address of another app", { redirect_uri: "http://localhost:3013/api/auth/callback/eslee" }],
+  ["the address of another app", { redirect_uri: "https://yomi.eslee.io/api/auth/callback/eslee" }],
   ["an unknown app", { client_id: "evil" }],
 ])("a signed-in person is not sent to %s", async (_, changes) => {
   const browser = open();
@@ -251,7 +258,7 @@ test("a person cannot add an app", async () => {
   await signIn(browser, "theo@example.com");
   const app = { redirect_uris: ["https://evil.example/callback"], client_name: "Even" };
   for (const path of ["create-client", "register"])
-    expect((await browser(`/api/auth/oauth2/${path}`, app)).status).toBeGreaterThanOrEqual(400);
+    expect((await browser(`/api/auth/oauth2/${path}`, app)).status).toBe(404);
 });
 
 test("asking again sends the same code, and three wrong tries end it", async () => {
@@ -268,28 +275,80 @@ test("asking again sends the same code, and three wrong tries end it", async () 
   expect(late).toMatchObject({ status: 403, data: { code: "TOO_MANY_ATTEMPTS" } });
 });
 
-test("one address gets five codes an hour, however it is written", async () => {
-  const browser = open();
-  const spellings = ["theo@example.com", "THEO@example.com", "Theo@Example.com"];
-  for (let i = 0; i < 5; i++)
-    expect((await askForCode(browser, spellings[i % 3] ?? "")).status).toBe(200);
-  expect((await askForCode(browser, "theo@example.com")).status).toBe(429);
-  expect((await askForCode(browser, "ana@example.com")).status).toBe(200);
-  expect(emails).toHaveLength(6);
+/** Asks for a code as a visitor from this address. */
+const askFrom = (visitor: string, email: string) =>
+  open()(SEND_CODE, { email, type: "sign-in" }, { "x-vercel-forwarded-for": visitor });
 
-  const hourAgo = Date.now() - 3_600_000;
-  await db
-    .update(rateLimit)
-    .set({ lastRequest: hourAgo })
-    .where(eq(rateLimit.key, "code|theo@example.com"));
-  expect((await askForCode(browser, "theo@example.com")).status).toBe(200);
+test("one visitor gets ten codes a day for an address, however it is written", async () => {
+  const spellings = ["theo@example.com", "THEO@example.com", "Theo@Example.com"];
+  for (let i = 0; i < 10; i++)
+    expect((await askFrom("203.0.113.1", spellings[i % 3] ?? "")).status).toBe(200);
+  await db.delete(rateLimit).where(notLike(rateLimit.key, "code|%"));
+  expect((await askFrom("203.0.113.1", "theo@example.com")).data.code).toBe("NO_MORE_CODES");
+  expect(emails).toHaveLength(10);
+
+  // That does not lock out the owner of the address, and another address still works.
+  expect((await askFrom("203.0.113.2", "theo@example.com")).status).toBe(200);
+  expect((await askFrom("203.0.113.1", "ana@example.com")).status).toBe(200);
+
+  vi.setSystemTime(Date.now() + 86_400_000);
+  expect((await askFrom("203.0.113.1", "theo@example.com")).status).toBe(200);
+  expect(await db.select().from(rateLimit).where(like(rateLimit.key, "code|%"))).toHaveLength(4);
 });
 
-test("requests that arrive together are all counted", async () => {
-  const answers = await Promise.all(
-    Array.from({ length: 12 }, () => askForCode(open(), "theo@example.com")),
+test.each([
+  ["a visitor", 30, (i: number) => ["203.0.113.1", `p${i}@example.com`] as const],
+  ["an address", 40, (i: number) => [`203.0.113.${i}`, "theo@example.com"] as const],
+  ["everybody", 90, (i: number) => [`203.0.113.${i}`, `p${i}@example.com`] as const],
+])("%s gets at most %i codes a day, also when they ask together", async (_, max, who) => {
+  const reasons = await Promise.all(
+    Array.from({ length: 100 }, (_, i) => {
+      const [visitor, email] = who(i);
+      return whyNoCode(db, email, visitor);
+    }),
   );
-  expect(answers.filter(({ status }) => status === 200)).toHaveLength(5);
+  expect(reasons.filter((reason) => !reason)).toHaveLength(max);
+  expect(new Set(reasons)).toEqual(new Set([undefined, "NO_MORE_EMAILS"]));
+});
+
+test("a code that could not be sent is not reported as sent", async () => {
+  vi.stubGlobal("fetch", async () => new Response("Too many requests", { status: 429 }));
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const answer = await askForCode(open(), "theo@example.com");
+  expect(answer).toMatchObject({ status: 424, data: { code: "EMAIL_NOT_SENT" } });
+  expect(String(log.mock.calls)).toContain("Resend answered 429");
+});
+
+test("a token from Google does not open an account without a visit to Google", async () => {
+  const idToken = { token: "a.b.c" };
+  const answer = await open()("/api/auth/sign-in/social", { provider: "google", idToken });
+  expect(answer).toMatchObject({ status: 404, data: { code: "ID_TOKEN_NOT_SUPPORTED" } });
+});
+
+test("another site cannot act for a person who is signed in", async () => {
+  const browser = open();
+  await signIn(browser, "theo@example.com");
+  for (const origin of ["https://evil.example", "https://even.eslee.io"])
+    expect((await browser("/api/auth/delete-user", {}, { origin })).status).toBe(403);
+  expect(await db.select().from(user)).toHaveLength(1);
+});
+
+test("only the addresses in use are open", async () => {
+  for (const path of ["oauth2/end-session", "oauth2/introspect", "token", "update-user", "ok"])
+    expect((await open()(`/api/auth/${path}`)).status).toBe(404);
+});
+
+test("without the database, people on their way get a page and scripts get an answer", async () => {
+  const shared = globalThis as { authServer?: Promise<Auth> };
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const working = shared.authServer;
+  shared.authServer = Promise.reject(new Error("The database is away"));
+  const visit = await open()(authorize());
+  const script = await open()("/api/auth/sign-out", {});
+  shared.authServer = working;
+  expect(visit.location).toBe(`${SITE}/problem?down`);
+  expect(script).toMatchObject({ status: 503, data: { code: "UNAVAILABLE" } });
+  expect(log).toHaveBeenCalledTimes(2);
 });
 
 test("a person deletes their account", async () => {

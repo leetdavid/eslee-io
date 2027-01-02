@@ -13,10 +13,15 @@ export async function GET(request: NextRequest) {
   const from = request.headers.get("sec-fetch-site");
   if (from !== "same-site" && from !== "same-origin")
     return NextResponse.redirect(new URL("/", process.env.BETTER_AUTH_URL));
-  const auth = await getAuth();
-  const { headers } = await auth.api.signOut({ headers: request.headers, returnHeaders: true });
+  const cookies = await endSession(request.headers).catch(() => null);
+  if (!cookies) return NextResponse.redirect(new URL("/problem?down", process.env.BETTER_AUTH_URL));
   const app = findApp(request.nextUrl.searchParams.get("app"));
   const answer = NextResponse.redirect(app?.url ?? new URL("/", process.env.BETTER_AUTH_URL));
-  for (const cookie of headers.getSetCookie()) answer.headers.append("set-cookie", cookie);
+  for (const cookie of cookies) answer.headers.append("set-cookie", cookie);
   return answer;
+}
+
+async function endSession(headers: Headers) {
+  const auth = await getAuth();
+  return (await auth.api.signOut({ headers, returnHeaders: true })).headers.getSetCookie();
 }

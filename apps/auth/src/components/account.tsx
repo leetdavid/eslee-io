@@ -8,6 +8,7 @@ const auth = createAuthClient();
 
 export function Account({ email, children }: { email: string; children: ReactNode }) {
   const [isDeleting, setIsDeleting] = useState(false);
+  const [hasKept, setHasKept] = useState(false);
   const [isBusy, setIsBusy] = useState(false);
   const [hasFailed, setHasFailed] = useState(false);
 
@@ -29,7 +30,7 @@ export function Account({ email, children }: { email: string; children: ReactNod
   if (isDeleting)
     return (
       <>
-        <Title>Delete your account?</Title>
+        <Title isNew>Delete your account?</Title>
         <Lead>
           This removes <Strong>{email}</Strong> from auth.eslee.io. What you made in the apps stays
           there. In Even, you can delete that on its own account page.
@@ -38,7 +39,15 @@ export function Account({ email, children }: { email: string; children: ReactNod
           <Button tone="danger" disabled={isBusy} onClick={() => leave(() => auth.deleteUser())}>
             Delete account
           </Button>
-          <Button tone="quiet" disabled={isBusy} onClick={() => setIsDeleting(false)}>
+          <Button
+            tone="quiet"
+            disabled={isBusy}
+            onClick={() => {
+              setHasFailed(false);
+              setHasKept(true);
+              setIsDeleting(false);
+            }}
+          >
             Keep it
           </Button>
         </div>
@@ -60,6 +69,7 @@ export function Account({ email, children }: { email: string; children: ReactNod
         <Button
           tone="danger"
           disabled={isBusy}
+          autoFocus={hasKept}
           onClick={() => {
             setHasFailed(false);
             setIsDeleting(true);
