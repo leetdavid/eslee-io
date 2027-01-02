@@ -16,7 +16,11 @@ function PopoverContent({ className, ...props }: ComponentProps<typeof PopoverPr
         align="start"
         sideOffset={6}
         {...props}
-        className={cn("popup", className)}
+        // Never taller than the room the window leaves it, so a short window scrolls it.
+        className={cn(
+          "popup max-h-(--radix-popover-content-available-height) overflow-y-auto",
+          className,
+        )}
       />
     </PopoverPrimitive.Portal>
   );
