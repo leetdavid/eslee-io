@@ -1,19 +1,24 @@
 # Deployment
 
-On January 1, 2027 `even.eslee.io` still runs the old app from `leetdavid/even`, which signs people in with Clerk and stores its data on Neon. This page lists the steps that replace it with `apps/even`. Nothing below has been done yet. The new app starts with an empty database, because nothing in the old one has to be kept.
+`even.eslee.io` has run `apps/even` since January 2, 2027. Before that it ran `leetdavid/even`, which signed people in with Clerk and kept its data on Neon. The new app started with an empty database, because nothing in the old one had to be kept. [What is left of the old app](#what-is-left-of-the-old-app) lists the parts still to remove.
 
-## What it will use
+## Owned resources
 
-| Resource | Setting |
+| Resource | Identity |
 | --- | --- |
-| PostgreSQL | A new Railway project `even`, Railway's SSL PostgreSQL 18 image, region Singapore |
-| Vercel team and project | `eslee`, `even` (the existing project) |
+| Railway workspace | David Lee, `a4ce1948-c1ed-4fe6-a376-f3c8a693d164` |
+| Railway project | even, `eb1e418c-8a0d-4b3d-9086-fd95af15a62d` |
+| Railway environment | production, `45b20144-54dc-48bb-93b7-ad5b34a38c0d` |
+| PostgreSQL service | Postgres, `15767260-5ec4-4edc-b735-dcd109479eed`, Railway's SSL PostgreSQL 18 image |
+| Persistent volume | instance `ad801a07-c4cb-4d31-969e-eecdef203507` |
+| Public TCP proxy | `384ca6f6-3b7e-4d69-ac8f-599df26ad314`, port 5432, so Vercel can reach the database |
+| Database region | Singapore (`asia-southeast1-eqsg3a`) |
+| Vercel team and project | eslee, even, `prj_peJ1ZdrgiRiYNAcWK4MVkq1MZYDI` |
 | Vercel root directory | `apps/even`, Node.js 24 |
 | Function region | `sin1`, close to the database (set in `vercel.json`) |
 | GitHub source | `leetdavid/eslee-io`, production branch `main` |
-| Domain | `even.eslee.io`, already attached to the Vercel project |
 
-Even keeps its accounts and sessions in its own database, not in the shared one. Do not apply the root `.railway/` configuration to it.
+Even keeps its accounts and sessions in its own database, not in the shared one. Do not apply the root `.railway/` configuration to it. The service variable `DATABASE_PUBLIC_URL` holds the address that Vercel and migrations use. The database has daily backups kept for 6 days, weekly ones for 27 days and monthly ones for 89 days, read back after configuration.
 
 ## Settings
 
@@ -26,26 +31,14 @@ Even keeps its accounts and sessions in its own database, not in the shared one.
 
 Previews get no database, so only the landing page works there. A build needs none of these variables. Never print the values or commit an env file.
 
-## Switching over
+The Google OAuth client has the origin `https://even.eslee.io` and the redirect address `https://even.eslee.io/api/auth/callback/google`.
 
-1. Create the PostgreSQL service on Railway in Singapore, with a public TCP proxy and daily backups.
-2. Create the tables from this repo. The migration runner takes an advisory lock and is safe to run again.
+## What is left of the old app
 
-   ```sh
-   EVEN_DATABASE_URL=<railway url> pnpm --filter @eslee/even db:migrate
-   ```
+Wait until the new app has been in use for some days, because these steps end the way back. Until then, the way back is to connect `leetdavid/even` again with an empty root directory and Node.js 22, and deploy it.
 
-3. In the Google Cloud console, create an OAuth client of the type "Web application", or use an existing one. Add the origin `https://even.eslee.io` and the redirect address `https://even.eslee.io/api/auth/callback/google`.
-4. In the Vercel project `even`, add the variables above for production. Leave the old ones until step 7, because the old app needs them if it has to come back.
-5. In the same project, disconnect `leetdavid/even` and connect `leetdavid/eslee-io`. Set the root directory to `apps/even`, allow files outside it, set Node.js 24, and clear any build or install command typed into the settings, because `vercel.json` has both.
-6. Deploy `main` to production. On `https://even.eslee.io`:
-   - create an account with an email and a password, and sign in with Google on another
-   - make a group, open its invite link as the second account, add an expense and record a payment
-   - sign out and check that the group's address leads to the sign-in page
-
-   If something is wrong, use Instant Rollback in Vercel. The old deployment keeps its own variables and works until step 8. On the Hobby plan, which the team `eslee` has, the rollback only reaches the production deployment just before the current one. So finish these checks before anything else is pushed to `main`. After that, the way back is to connect `leetdavid/even` again and deploy it. After a rollback, Vercel does not move the domain to new deployments by itself: promote the next good one by hand.
-7. Wait until the new app has been in use for some days, because the steps from here end the way back. Then remove the old variables from the Vercel project: `CLERK_SECRET_KEY`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` and `DATABASE_URL`.
-8. Delete Clerk's five DNS records for Even in Cloudflare. They are not in `infra/domain.tf`. The old app loads Clerk from `clerk.even.eslee.io`, so without them nobody can sign in to it.
+1. Remove the old variables from the Vercel project: `CLERK_SECRET_KEY`, `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY`, `DATABASE_URL`, and the others that came with the Neon connection (`DATABASE_URL_UNPOOLED`, `PG*`, `POSTGRES_*`, `NEON_PROJECT_ID`, `*STACK*`).
+2. Delete Clerk's five DNS records for Even in Cloudflare. They are not in `infra/domain.tf`. The old app loads Clerk from `clerk.even.eslee.io`, so without them nobody can sign in to it.
 
    | Name | Target |
    | --- | --- |
@@ -56,7 +49,7 @@ Previews get no database, so only the landing page works there. A build needs no
    | `clk2._domainkey.even` | `dkim2.sr04uc98sm96.clerk.services` |
 
    Keep `even` itself, a `CNAME` to `39df2e0cd4d4aca8.vercel-dns-017.com`. The records with the same names on `eslee.io` belong to another Clerk application, so leave them alone.
-9. The owner deletes the old Neon database and Even's Clerk application. This cannot be undone. The old app only manages tables named `even_*`, so check first that nothing else lives in that database.
+3. The owner deletes the old Neon database and Even's Clerk application. This cannot be undone. The old app only manages tables named `even_*`, so check first that nothing else lives in that database.
 
 ## Changing the tables
 

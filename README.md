@@ -58,7 +58,7 @@ Minimal bilingual map of Sushiro Hong Kong queue status. It uses a Next.js-cache
 
 ### even - [even.eslee.io](https://even.eslee.io)
 
-Splits costs between groups of people. It has its own PostgreSQL database and its own accounts. `apps/even/docs/deployment.md` has the steps to put it live and to run it locally.
+Splits costs between groups of people. It has its own PostgreSQL database and its own accounts. `apps/even/docs/deployment.md` says what it runs on and how to run it locally.
 
 ### auth-proxy (unused)
 Nitro server that proxies OAuth requests in preview deployments.

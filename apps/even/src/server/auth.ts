@@ -1,10 +1,11 @@
 import "server-only";
 
+import { dropUnprovenPassword } from "@eslee/auth/unproven-password";
 import { account, session, user, verification } from "@eslee/db/auth-schema";
 import { EvenRateLimit } from "@eslee/db/even";
 import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
-import { and, eq, sql } from "drizzle-orm";
+import { sql } from "drizzle-orm";
 import { MAX_NAME } from "@/lib/entry-input";
 import { type Database, getDatabase } from "@/server/database";
 
@@ -44,9 +45,7 @@ async function createAuth(db: Database) {
       },
       account: {
         create: {
-          before: async (created) => {
-            if (created.providerId !== "credential") await dropUnprovenPassword(db, created.userId);
-          },
+          before: (created) => dropUnprovenPassword(db, created),
         },
       },
     },
@@ -80,24 +79,6 @@ const nameFor = ({ name, email }: { name: string; email: string }) =>
   Array.from(name.trim() || email.replace(/@.*/, ""))
     .slice(0, MAX_NAME)
     .join("");
-
-/**
- * Anyone can sign up with a password under somebody else's address, because Even sends
- * no email to check it. Google does prove the address. So when a Google sign-in reaches
- * an account whose address was never proven, the old password and its sessions stop
- * working, and only the address's owner is left with access.
- */
-async function dropUnprovenPassword(db: Database, userId: string) {
-  const [owner] = await db
-    .select({ emailVerified: user.emailVerified })
-    .from(user)
-    .where(eq(user.id, userId));
-  if (!owner || owner.emailVerified) return;
-  await db
-    .delete(account)
-    .where(and(eq(account.userId, userId), eq(account.providerId, "credential")));
-  await db.delete(session).where(eq(session.userId, userId));
-}
 
 export type Auth = Awaited<ReturnType<typeof createAuth>>;
 

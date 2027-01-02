@@ -73,7 +73,7 @@ export function RegisterForm() {
             minLength={8}
           />
         </div>
-        {error && <p className="text-destructive text-sm">{error}</p>}
+        {error && <p className="text-destructive text-sm dark:text-red-400">{error}</p>}
         <Button type="submit" className="w-full" disabled={loading}>
           {loading ? "Creating account..." : "Create account"}
         </Button>
