@@ -68,6 +68,8 @@ A browser keeps its copy of a photo, but asks Even each time whether it may stil
 
 Locally, without the four variables, the files go to `apps/even/.photos`.
 
+Why the files are in a bucket, and why people read them through Even: [ADR 0001](adr/0001-photos-in-a-private-bucket-read-through-even.md).
+
 ## Changing the tables
 
 Tables are defined in `packages/db/src/schema/even.ts`, and the sign-in tables in `packages/db/src/schema/auth-schema.ts`. Generate and commit a migration, then apply it before deploying code that needs it:
