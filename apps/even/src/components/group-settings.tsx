@@ -2,10 +2,11 @@
 
 import { useState } from "react";
 import { toast } from "sonner";
-import { CurrencyOptions } from "@/components/amount-field";
+import { CURRENCY_OPTIONS } from "@/components/amount-field";
 import { ConfirmButton } from "@/components/confirm-button";
 import { EntryRow } from "@/components/entry-row";
-import { Button, Heading, Problem, SelectField, TextField } from "@/components/ui";
+import { SelectField } from "@/components/pickers";
+import { Button, Heading, Problem, TextField } from "@/components/ui";
 import { useAfterSave } from "@/components/use-after-save";
 import { formatDay, today } from "@/lib/dates";
 import { nameIn, paidText } from "@/lib/names";
@@ -46,10 +47,9 @@ export function GroupForm(props: { groupId: string; name: string; currency: stri
         id="currency"
         label="Usual currency"
         value={currency}
-        onChange={(event) => setCurrency(event.target.value)}
-      >
-        <CurrencyOptions />
-      </SelectField>
+        onChange={setCurrency}
+        options={CURRENCY_OPTIONS}
+      />
       {change.error && <Problem>{problemOf(change.error)}</Problem>}
       <Button type="submit" disabled={change.isPending || isLeaving} className="self-start">
         Save changes

@@ -4,7 +4,8 @@ import { useEffect, useState } from "react";
 import { AmountField } from "@/components/amount-field";
 import { DeleteEntry } from "@/components/delete-entry";
 import { BottomBar } from "@/components/frame";
-import { Button, Problem, SelectField, TextArea, TextField } from "@/components/ui";
+import { DateField, SelectField } from "@/components/pickers";
+import { Button, Problem, TextArea } from "@/components/ui";
 import { useAfterSave } from "@/components/use-after-save";
 import { today } from "@/lib/dates";
 import { newId } from "@/lib/id";
@@ -68,11 +69,7 @@ export function PaymentForm(props: {
     else add.mutate({ groupId, entryId: id, entry: input });
   }
 
-  const options = people.map((person) => (
-    <option key={person.id} value={person.id}>
-      {nameOf(person)}
-    </option>
-  ));
+  const options = people.map((person) => ({ value: person.id, label: nameOf(person) }));
 
   return (
     <form
@@ -92,30 +89,21 @@ export function PaymentForm(props: {
         problem={wasSent && "problem" in parsed ? parsed.problem : null}
       />
       <div className="grid grid-cols-2 gap-3">
-        <SelectField
-          id="from"
-          label="From"
-          value={from}
-          onChange={(event) => setFrom(event.target.value)}
-        >
-          {options}
-        </SelectField>
+        <SelectField id="from" label="From" value={from} onChange={setFrom} options={options} />
         <SelectField
           id="to"
           label="To"
           value={to}
-          onChange={(event) => setTo(event.target.value)}
+          onChange={setTo}
+          options={options}
           problem={wasSent ? samePerson : null}
-        >
-          {options}
-        </SelectField>
+        />
       </div>
-      <TextField
+      <DateField
         id="date"
         label="Date"
-        type="date"
         value={date}
-        onChange={(event) => setDate(event.target.value)}
+        onChange={setDate}
         problem={wasSent && !date ? "Choose a date." : null}
       />
       <TextArea

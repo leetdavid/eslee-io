@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { CurrencyOptions } from "@/components/amount-field";
+import { CURRENCY_OPTIONS } from "@/components/amount-field";
 import { BottomBar } from "@/components/frame";
-import { Button, Heading, Problem, SelectField, TextField } from "@/components/ui";
+import { SelectField } from "@/components/pickers";
+import { Button, Heading, Problem, TextField } from "@/components/ui";
 import { useAfterSave } from "@/components/use-after-save";
 import { api, problemOf } from "@/trpc/react";
 
@@ -59,14 +60,11 @@ export function NewGroupForm() {
         id="currency"
         label="Usual currency"
         value={currency}
-        onChange={(event) => setCurrency(event.target.value)}
+        onChange={setCurrency}
+        options={CURRENCY_OPTIONS}
+        placeholder="Choose a currency"
         problem={wasSent && !currency ? "Choose a currency." : null}
-      >
-        <option value="" disabled>
-          Choose a currency
-        </option>
-        <CurrencyOptions />
-      </SelectField>
+      />
       <section>
         <Heading className="mt-3">People</Heading>
         <ul>

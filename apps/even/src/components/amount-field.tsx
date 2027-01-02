@@ -1,9 +1,14 @@
 import { ChevronDown } from "lucide-react";
 import type { Ref } from "react";
+import { Desktop, DesktopSelect, NativeOptions, type Option } from "@/components/pickers";
 import { Problem } from "@/components/ui";
+import { useFinePointer } from "@/components/use-fine-pointer";
 import { cn } from "@/lib/cn";
 import { CURRENCIES, currencyName } from "@/lib/currencies";
 import { formatAmount, parseAmount } from "@/lib/money";
+
+const chip =
+  "flex min-h-12 flex-none items-center gap-1 rounded-[9px] bg-sunk pr-2 pl-3 font-semibold";
 
 /** The big amount at the top of a form, with its currency. */
 export function AmountField(props: {
@@ -16,6 +21,26 @@ export function AmountField(props: {
   ref?: Ref<HTMLInputElement>;
 }) {
   const { currency, onCurrency, text, onText, problem, autoFocus, ref } = props;
+  const isDesktop = useFinePointer();
+  const native = (
+    <span
+      className={cn(
+        chip,
+        "relative has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ink",
+      )}
+    >
+      <span aria-hidden="true">{currency}</span>
+      <ChevronDown aria-hidden="true" className="size-[18px]" />
+      <select
+        aria-label="Currency"
+        value={currency}
+        onChange={(event) => onCurrency(event.target.value)}
+        className="absolute inset-0 size-full opacity-0"
+      >
+        <NativeOptions options={CURRENCY_OPTIONS} />
+      </select>
+    </span>
+  );
   return (
     <div className="flex flex-col gap-1.5">
       <div
@@ -25,18 +50,21 @@ export function AmountField(props: {
           problem && "border-owe",
         )}
       >
-        <span className="relative flex min-h-12 flex-none items-center gap-1 rounded-[9px] bg-sunk pr-2 pl-3 font-semibold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-ink">
-          <span aria-hidden="true">{currency}</span>
-          <ChevronDown aria-hidden="true" className="size-[18px]" />
-          <select
-            aria-label="Currency"
-            value={currency}
-            onChange={(event) => onCurrency(event.target.value)}
-            className="absolute inset-0 size-full opacity-0"
-          >
-            <CurrencyOptions />
-          </select>
-        </span>
+        {isDesktop ? (
+          <Desktop native={native}>
+            <DesktopSelect
+              aria-label="Currency"
+              className={cn(chip, "[&>svg]:size-[18px]")}
+              listClassName="w-96 max-w-[calc(100vw-2rem)]"
+              value={currency}
+              onChange={onCurrency}
+              options={CURRENCY_OPTIONS}
+              shown={currency}
+            />
+          </Desktop>
+        ) : (
+          native
+        )}
         <input
           ref={ref}
           aria-label="Amount"
@@ -68,11 +96,8 @@ export function tidyAmount(text: string, currency: string): string {
   return "amount" in parsed ? formatAmount(parsed.amount, currency) : text;
 }
 
-export function CurrencyOptions() {
-  return CURRENCIES.map((code) => (
-    // The browser and the server may know a currency by slightly different names.
-    <option key={code} value={code} suppressHydrationWarning>
-      {`${code}, ${currencyName(code)}`}
-    </option>
-  ));
-}
+/** Every currency, as "KRW, South Korean Won". */
+export const CURRENCY_OPTIONS: Option[] = CURRENCIES.map((code) => ({
+  value: code,
+  label: `${code}, ${currencyName(code)}`,
+}));

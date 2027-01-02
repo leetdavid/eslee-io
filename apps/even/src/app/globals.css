@@ -110,6 +110,19 @@
   }
 }
 
+/* A list or a calendar that opens over the page, on a device with a mouse. */
+@utility popup {
+  z-index: 50;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--panel);
+  color: var(--ink);
+  box-shadow:
+    0 12px 32px rgb(0 0 0 / 0.14),
+    0 2px 6px rgb(0 0 0 / 0.08);
+  outline: none;
+}
+
 /* Chrome smooths the edges of something turned only when it has an outline. */
 .level {
   outline: 1px solid transparent;
