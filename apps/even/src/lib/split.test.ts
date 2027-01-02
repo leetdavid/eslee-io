@@ -126,21 +126,33 @@ describe("sharesOf", () => {
     expect(owes(shares)).toEqual({ ann: 153000, ben: 153000, cat: 153000, dan: 153000 });
   });
 
-  it("says how far off a split is", () => {
+  it("says what to add or remove, with the exact amount", () => {
     const percent = (...values: number[]): Split => ({
       mode: "percent",
       people: values.map((value, i) => ({ id: everyone[i] ?? "", percent: value })),
     });
-    expect(() => make(100, [["ann", 100]], percent(5000, 4000))).toThrow(
-      "10% is missing. Shares have to add up to 100%.",
-    );
-    expect(() => make(100, [["ann", 100]], percent(5000, 5001))).toThrow("That is 0.01% too much.");
-    const exact: Split = { mode: "exact", people: [{ id: "ann", amount: 99 }] };
-    expect(() => make(100, [["ann", 100]], exact)).toThrow(
-      "HK$0.01 is missing. Shares have to add up to HK$1.00.",
-    );
-    expect(() => make(100, [["ann", 101]], { mode: "equal", people: ["ann"] })).toThrow(
-      "That is HK$0.01 too much. What people paid has to add up to HK$1.00.",
+    const message = (run: () => unknown) => {
+      try {
+        run();
+      } catch (error) {
+        return (error as Error).message;
+      }
+    };
+    expect(message(() => make(100, [["ann", 100]], percent(5000, 4000)))).toBe("Add 10%.");
+    expect(message(() => make(100, [["ann", 100]], percent(5000, 5001)))).toBe("Remove 0.01%.");
+    const exact = (amount: number): Split => ({ mode: "exact", people: [{ id: "ann", amount }] });
+    expect(message(() => make(100, [["ann", 100]], exact(99)))).toBe("Add HK$0.01.");
+    expect(message(() => make(100, [["ann", 100]], exact(101)))).toBe("Remove HK$0.01.");
+    const equal: Split = { mode: "equal", people: ["ann"] };
+    expect(message(() => make(100, [["ann", 99]], equal))).toBe("Add HK$0.01.");
+    expect(message(() => make(100, [["ann", 101]], equal))).toBe("Remove HK$0.01.");
+  });
+
+  it("asks for the amount when shares are typed before it", () => {
+    const exact: Split = { mode: "exact", people: [{ id: "ann", amount: 10 }] };
+    expect(() => make(0, [["ann", 0]], exact)).toThrow("Enter the amount first.");
+    expect(() => make(0, [["ann", 10]], { mode: "equal", people: ["ann"] })).toThrow(
+      "Enter the amount first.",
     );
   });
 

@@ -13,7 +13,7 @@ import { today } from "@/lib/dates";
 import { newId } from "@/lib/id";
 import { formatAmount, formatMoney, formatPercent, parseAmount, parsePercent } from "@/lib/money";
 import { nameOf } from "@/lib/names";
-import { type Payer, type Share, type Split, SplitError, sharesOf } from "@/lib/split";
+import { NO_AMOUNT, type Payer, type Share, type Split, SplitError, sharesOf } from "@/lib/split";
 import type { RouterOutputs } from "@/server/router";
 import { api, problemOf } from "@/trpc/react";
 
@@ -124,12 +124,14 @@ export function EntryForm(props: { groups: FormGroup[]; groupId: string; entry?:
 
     const problems: { payers?: string; split?: string } = {};
     let shares: Share[] = [];
+    // An amount that is typed but cannot be read has a better reason than "enter it".
+    const amountProblem = "problem" in parsed && amountText.trim() !== "" ? parsed.problem : null;
     const attempt = (withPayers: Payer[]) => {
       try {
         shares = sharesOf({ amount, currency, payers: withPayers, split, everyone });
       } catch (error) {
         if (!(error instanceof SplitError)) throw error;
-        problems[error.field] = error.message;
+        problems[error.field] = (error.message === NO_AMOUNT && amountProblem) || error.message;
       }
     };
     attempt(payers);

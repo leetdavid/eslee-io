@@ -77,8 +77,7 @@ export function sharesOf(input: {
     throw new Error("Somebody is not in this group");
 
   const totalPaid = payers.reduce((sum, payer) => sum + payer.amount, 0);
-  if (totalPaid !== amount)
-    throw new SplitError("payers", offBy("What people paid has", totalPaid, amount, money));
+  if (totalPaid !== amount) throw new SplitError("payers", offBy(totalPaid, amount, money));
 
   const firstInLine = (a: string, b: string) =>
     Number(paid.has(b)) - Number(paid.has(a)) || everyone.indexOf(a) - everyone.indexOf(b);
@@ -98,7 +97,7 @@ export function sharesOf(input: {
     if (total !== 10_000)
       throw new SplitError(
         "split",
-        offBy("Shares have", total, 10_000, (n) => `${formatPercent(n)}%`),
+        offBy(total, 10_000, (n) => `${formatPercent(n)}%`),
       );
     const people = [...split.people].sort((a, b) => firstInLine(a.id, b.id));
     const parts = allocate(
@@ -110,7 +109,7 @@ export function sharesOf(input: {
     });
   } else {
     const total = split.people.reduce((sum, person) => sum + person.amount, 0);
-    if (total !== amount) throw new SplitError("split", offBy("Shares have", total, amount, money));
+    if (total !== amount) throw new SplitError("split", offBy(total, amount, money));
     for (const person of split.people) owed.set(person.id, { owed: person.amount, percent: null });
   }
 
@@ -124,15 +123,11 @@ export function sharesOf(input: {
     }));
 }
 
-function offBy(
-  what: string,
-  total: number,
-  target: number,
-  show: (value: number) => string,
-): string {
-  const gap =
-    total < target
-      ? `${show(target - total)} is missing.`
-      : `That is ${show(total - target)} too much.`;
-  return `${gap} ${what} to add up to ${show(target)}.`;
+/** What a list says when there is no total for it to add up to. */
+export const NO_AMOUNT = "Enter the amount first.";
+
+/** What to type next, with the exact amount: the line under a list that does not add up. */
+function offBy(total: number, target: number, show: (value: number) => string): string {
+  if (target === 0) return NO_AMOUNT;
+  return total < target ? `Add ${show(target - total)}.` : `Remove ${show(total - target)}.`;
 }
