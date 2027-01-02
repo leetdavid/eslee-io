@@ -5,7 +5,7 @@
 - [Sushiro Queue Map](./apps/sushiro/CONTEXT.md) describes the public queue-status viewer for Sushiro stores in Hong Kong. Its [design context](./apps/sushiro/.impeccable.md) lives alongside the app.
 - [What Beats Jev](./apps/what-beats-jev/CONTEXT.md) describes the answer-chaining web game planned as its own Next.js app. Its [design context](./apps/what-beats-jev/.impeccable.md), approved [design brief](./apps/what-beats-jev/docs/design-brief.md), and [Doop frame index](./apps/what-beats-jev/docs/doop-designs.md) live alongside the app.
 - [Jev MBTI](./apps/jev-mbti/CONTEXT.md) describes the bilingual site, live at https://jev-mbti.vercel.app, that places the 16 MBTI types on one or two axes for a visitor's question. Its [discovery notes](./docs/plans/jev-mbti.md), [design context](./apps/jev-mbti/.impeccable.md), [design brief](./apps/jev-mbti/docs/design-brief.md), [Doop frame index](./apps/jev-mbti/docs/doop-designs.md), and [deployment runbook](./apps/jev-mbti/docs/deployment.md) record agreed decisions.
-- [Even](./apps/even/CONTEXT.md) describes the app for groups who share costs, which replaces the one at https://even.eslee.io. Its [deployment runbook](./apps/even/docs/deployment.md) lists the steps of the switch. Its screens are designed on [Doop](https://doop.design/c/_kQrdcpH9P?page=BhnKdD4xqQ).
+- [Even](./apps/even/CONTEXT.md) describes the app for groups who share costs, live at https://even.eslee.io. Its [deployment runbook](./apps/even/docs/deployment.md) lists what it runs on and what is left of the app before it. Its screens are designed on [Doop](https://doop.design/c/_kQrdcpH9P?page=BhnKdD4xqQ).
 
 ## Relationships
 

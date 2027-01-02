@@ -47,12 +47,11 @@ export function LoginForm({
 
   const handleSocialLogin = async (provider: "google" | "github") => {
     setError("");
-    const result = await signIn.social({
-      provider,
-      callbackURL: "/clips",
-      errorCallbackURL: "/login",
-    });
-    if (result.error) setError(SOCIAL_PROBLEM);
+    const result = await signIn
+      .social({ provider, callbackURL: "/clips", errorCallbackURL: "/login" })
+      // Without a connection the call throws instead of answering.
+      .catch(() => null);
+    if (!result || result.error) setError(SOCIAL_PROBLEM);
   };
 
   return (
