@@ -33,7 +33,7 @@ export function SignInForm(props: {
 }) {
   const { app = "eslee.io", hasGoogle, hasEmail, failed } = props;
   const [email, setEmail] = useState("");
-  const [isSent, setIsSent] = useState(false);
+  const [step, setStep] = useState<"email" | "sent" | "have code">("email");
   const [isBack, setIsBack] = useState(false);
   const [note, setNote] = useState("");
   const [mistake, setMistake] = useState<string | null>(null);
@@ -74,19 +74,20 @@ export function SignInForm(props: {
     if (!email.trim()) return setMistake("Enter your email.");
     if (!(await sendCode())) return;
     setIsBusy(false);
-    setIsSent(true);
+    setStep("sent");
   }
 
   /** For a code from before this page was loaded again, or from the last email of the day. */
   function haveCode() {
     clear();
     if (!email.trim()) return setMistake("Enter your email.");
-    setIsSent(true);
+    setStep("have code");
   }
 
   async function sendAgain() {
     if (!(await sendCode())) return;
     setIsBusy(false);
+    setStep("sent");
     setNote("Sent again. Look in your spam folder too.");
   }
 
@@ -104,13 +105,24 @@ export function SignInForm(props: {
     if (isIn && !isLeaving) window.location.assign("/");
   }
 
-  if (isSent)
+  if (step !== "email")
     return (
       <>
-        <Title>Check your email</Title>
-        <Lead>
-          We sent six digits to <Strong>{email.trim()}</Strong>. They work for 10 minutes.
-        </Lead>
+        {step === "sent" ? (
+          <>
+            <Title>Check your email</Title>
+            <Lead>
+              We sent six digits to <Strong>{email.trim()}</Strong>. They work for 10 minutes.
+            </Lead>
+          </>
+        ) : (
+          <>
+            <Title>Enter your code</Title>
+            <Lead>
+              It is in the last email to <Strong>{email.trim()}</Strong>, and works for 10 minutes.
+            </Lead>
+          </>
+        )}
         <form noValidate onSubmit={enterCode} className="mt-8 flex flex-col gap-5">
           <Field
             id="code"
@@ -136,7 +148,7 @@ export function SignInForm(props: {
             onClick={() => {
               clear();
               setIsBack(true);
-              setIsSent(false);
+              setStep("email");
             }}
           >
             Use another email

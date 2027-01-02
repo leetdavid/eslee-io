@@ -1,6 +1,6 @@
 "use client";
 
-import { signIn, signOut } from "@eslee/auth/client";
+import { authClient } from "@eslee/auth/client";
 import { useState } from "react";
 import { GitHubIcon } from "@/components/icons";
 
@@ -13,7 +13,7 @@ export function GitHubButton() {
       disabled={busy}
       onClick={async () => {
         setBusy(true);
-        await signIn
+        await authClient.signIn
           .social({ provider: "github", callbackURL: "/review" })
           .catch(() => setBusy(false));
       }}
@@ -29,7 +29,7 @@ export function SignOutButton({ className = "" }: { className?: string }) {
     <button
       type="button"
       className={className}
-      onClick={() => signOut().then(() => location.assign("/review"))}
+      onClick={() => authClient.signOut().then(() => location.assign("/review"))}
     >
       Sign out
     </button>

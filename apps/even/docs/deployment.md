@@ -28,13 +28,12 @@ Even keeps its accounts and sessions in its own database, not in the shared one.
 | `EVEN_DATABASE_URL` | production | Railway PostgreSQL through its public TCP proxy |
 | `BETTER_AUTH_SECRET` | production | Signs sessions. A new random string of 32 characters or more, from `openssl rand -base64 32` |
 | `BETTER_AUTH_URL` | production | `https://even.eslee.io` |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | production | Google sign-in. Without both, the Google button is hidden and email sign-in still works |
 | `EVEN_BUCKET_ENDPOINT`, `EVEN_BUCKET_NAME`, `EVEN_BUCKET_ACCESS_KEY_ID`, `EVEN_BUCKET_SECRET_ACCESS_KEY` | production | The bucket that keeps [photos](#photos). Without all four, no screen mentions photos and everything else works |
 | `EVEN_BUCKET_REGION` | none | Only if the bucket's region is not `auto` |
 
 Previews get no database, so only the landing page works there. A build needs none of these variables. Never print the values or commit an env file.
 
-The Google OAuth client has the origin `https://even.eslee.io` and the redirect address `https://even.eslee.io/api/auth/callback/google`.
+People sign in at `auth.eslee.io`, and Even keeps its own people and sessions. [`packages/auth`](../../../packages/auth/README.md) is what the two agree on.
 
 ## What is left of the old app
 
@@ -72,7 +71,7 @@ Why the files are in a bucket, and why people read them through Even: [ADR 0001]
 
 ## Changing the tables
 
-Tables are defined in `packages/db/src/schema/even.ts`, and the sign-in tables in `packages/db/src/schema/auth-schema.ts`. Generate and commit a migration, then apply it before deploying code that needs it:
+Tables are defined in `packages/db/src/schema/even.ts`, and the sign-in tables in `packages/db/src/schema/auth-schema.ts`. Generate and commit a migration, then apply it before deploying code that needs it. One that drops something goes after the deployment:
 
 ```sh
 pnpm --filter @eslee/even db:generate
@@ -83,4 +82,4 @@ Never push a schema. A change to `auth-schema.ts` for the shared database also n
 
 ## Running it locally
 
-Copy `apps/even/.env.example` to `apps/even/.env.local` and set `BETTER_AUTH_SECRET`. `pnpm --filter @eslee/even dev` then starts on port 3013 with an embedded database in `.pglite`, so it needs neither Docker nor Railway.
+Copy `apps/even/.env.example` to `apps/even/.env.local` and set `BETTER_AUTH_SECRET`. `pnpm --filter @eslee/even dev` then starts on port 3013 with an embedded database in `.pglite`, so it needs neither Docker nor Railway. To sign in, also start `pnpm --filter @eslee/auth-server dev`, which prints the code for any address you enter.

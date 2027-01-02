@@ -1,0 +1,1 @@
+DROP TABLE "even_rate_limit" CASCADE;

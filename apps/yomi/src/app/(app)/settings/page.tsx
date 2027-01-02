@@ -1,15 +1,13 @@
 "use client";
 
+import { authClient, signOut } from "@eslee/auth/client";
 import { Loader2 } from "lucide-react";
-import { useRouter } from "next/navigation";
-import { signOut, useSession } from "@/lib/auth-client";
 import { LANGUAGES } from "@/lib/constants";
 import { cn } from "@/lib/utils";
 import { api } from "@/trpc/react";
 
 export default function SettingsPage() {
-  const router = useRouter();
-  const { data: session } = useSession();
+  const { data: session } = authClient.useSession();
   const utils = api.useUtils();
 
   const { data: settings, isLoading } = api.user.getSettings.useQuery();
@@ -19,11 +17,6 @@ export default function SettingsPage() {
       void utils.user.getSettings.invalidate();
     },
   });
-
-  const handleSignOut = async () => {
-    await signOut();
-    router.push("/login");
-  };
 
   const handleDeleteAccount = () => {
     if (confirm("Are you sure you want to delete your account? This action cannot be undone.")) {
@@ -136,7 +129,7 @@ export default function SettingsPage() {
               </div>
               <button
                 type="button"
-                onClick={handleSignOut}
+                onClick={() => signOut("yomi")}
                 className="inline-flex h-9 items-center rounded-md border border-input bg-background px-3 text-sm hover:bg-accent"
               >
                 Sign Out

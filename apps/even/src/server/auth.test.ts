@@ -1,153 +1,144 @@
-import { generateKeyPairSync, sign } from "node:crypto";
-import { account, user } from "@eslee/db/auth-schema";
+import { account, session, user } from "@eslee/db/auth-schema";
 import { eq } from "drizzle-orm";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { NextRequest } from "next/server";
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
+import { GET as signInRoute } from "@/app/sign-in/route";
 import { type Auth, createAuth } from "@/server/auth";
 import { type Database, openPglite } from "@/server/database";
 
-const password = "correct horse battery";
+const SITE = "http://localhost:3013";
+const THERE = "http://localhost:3014/api/auth/oauth2";
 let db: Database;
 let auth: Auth;
-
-// Stands in for Google: one key that signs, and the address where Google publishes it.
-const google = generateKeyPairSync("rsa", { modulusLength: 2048 });
-const publicKey = { ...google.publicKey.export({ format: "jwk" }), kid: "test", alg: "RS256" };
+/** Who auth.eslee.io says has signed in. */
+let person: Record<string, unknown>;
 
 beforeAll(async () => {
-  vi.stubGlobal("fetch", async (input: string | URL | Request) => {
-    const url = input instanceof Request ? input.url : String(input);
-    if (url !== "https://www.googleapis.com/oauth2/v3/certs") throw new Error(`No ${url} in tests`);
-    return Response.json({ keys: [publicKey] });
-  });
   db = await openPglite();
-  auth = await createAuth(db);
+  auth = createAuth(db);
+  (globalThis as { evenAuth?: Promise<Auth> }).evenAuth = Promise.resolve(auth);
+  vi.stubGlobal("fetch", async (url: string | URL, init?: RequestInit) => {
+    if (String(url) === `${THERE}/userinfo`) return Response.json(person);
+    if (String(url) !== `${THERE}/token`) throw new Error(`Nothing may call ${url}`);
+    expect(new URLSearchParams(String(init?.body)).get("code_verifier")).toBeTruthy();
+    return Response.json({ access_token: "access" });
+  });
+});
+beforeEach(async () => {
+  await db.delete(user);
+  person = { sub: "eslee-1", email: "sam@example.com", email_verified: true, name: "Sam" };
 });
 afterAll(() => vi.unstubAllGlobals());
 
-const signUp = (email: string, name = "Sam") =>
-  auth.api.signUpEmail({ body: { name, email, password } });
-const signIn = (email: string) => auth.api.signInEmail({ body: { email, password } });
+const cookiesOf = (answer: Response) =>
+  answer.headers
+    .getSetCookie()
+    .map((cookie) => cookie.split(";")[0])
+    .join("; ");
 
-/** Signs in with a token that Google would have given for this address. */
-function signInWithGoogle(email: string, { name = "Sam", verified = true } = {}) {
-  const part = (value: object) => Buffer.from(JSON.stringify(value)).toString("base64url");
-  const now = Math.floor(Date.now() / 1000);
-  const claims = {
-    iss: "https://accounts.google.com",
-    aud: "google-client-for-tests",
-    sub: `google-${email}`,
-    iat: now,
-    exp: now + 600,
-    name,
-    email,
-    email_verified: verified,
-  };
-  const body = `${part({ alg: "RS256", kid: "test" })}.${part(claims)}`;
-  const signature = sign("sha256", Buffer.from(body), google.privateKey).toString("base64url");
-  return auth.api.signInSocial({
-    body: { provider: "google", idToken: { token: `${body}.${signature}` } },
-  });
-}
-
-const userWith = async (email: string) =>
-  (await db.select().from(user).where(eq(user.email, email)))[0];
-const providers = async (userId: string) =>
-  (await db.select().from(account).where(eq(account.userId, userId)))
-    .map((row) => row.providerId)
-    .sort();
-
-/** Sends requests the way a browser does, so that the limits count them. */
-const post = (path: string, body: object, address: string) =>
-  auth.handler(
-    new Request(`http://localhost:3013/api/auth${path}`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        origin: "http://localhost:3013",
-        "x-vercel-forwarded-for": address,
-      },
-      body: JSON.stringify(body),
-    }),
+const visitSignIn = (next: string, cookie = "") =>
+  signInRoute(
+    new NextRequest(`${SITE}/sign-in?${new URLSearchParams({ next })}`, { headers: { cookie } }),
   );
 
-describe("sign-in", () => {
-  it("works with email and password", async () => {
-    await signUp("plain@example.com");
-    expect((await signIn("plain@example.com")).user.email).toBe("plain@example.com");
-    await expect(
-      auth.api.signInEmail({ body: { email: "plain@example.com", password: "something else" } }),
-    ).rejects.toThrow();
-  });
+/** Goes to auth.eslee.io and comes back, the way a browser does. */
+async function signIn(next = "/app") {
+  const away = await visitSignIn(next);
+  const request = new URL(away.headers.get("location") ?? "");
+  const back = `${SITE}/api/auth/callback/eslee?code=c&state=${request.searchParams.get("state")}`;
+  const answer = await auth.handler(
+    new Request(back, { headers: { cookie: cookiesOf(away), "sec-fetch-mode": "navigate" } }),
+  );
+  return { request, location: answer.headers.get("location"), cookie: cookiesOf(answer) };
+}
 
-  it("works with Google, for a new account and again for the same one", async () => {
-    await signInWithGoogle("new@example.com");
-    await signInWithGoogle("new@example.com");
-    const owner = await userWith("new@example.com");
-    expect(owner?.emailVerified).toBe(true);
-    expect(await providers(owner?.id ?? "")).toEqual(["google"]);
-  });
+const people = () => db.select().from(user);
 
-  it("shuts out a password nobody proved once Google proves the address", async () => {
-    // Somebody signs up with an address that is not theirs, and waits.
-    const { user: squatter } = await signUp("victim@example.com");
-    await signInWithGoogle("victim@example.com");
-    expect(await providers(squatter.id)).toEqual(["google"]);
-    await expect(signIn("victim@example.com")).rejects.toThrow();
-    // Only the session that Google just started is left.
-    const { internalAdapter } = await auth.$context;
-    expect(await internalAdapter.listSessions(squatter.id)).toHaveLength(1);
+it("signs a person in through auth.eslee.io, and brings them to the page they asked for", async () => {
+  const { request, location, cookie } = await signIn("/join/abc?from=chat");
+  expect(request.origin + request.pathname).toBe(`${THERE}/authorize`);
+  expect(Object.fromEntries(request.searchParams)).toMatchObject({
+    client_id: "even",
+    redirect_uri: `${SITE}/api/auth/callback/eslee`,
+    code_challenge_method: "S256",
   });
-
-  it("does not open an account for a Google address that is not proven", async () => {
-    const { user: owner } = await signUp("careful@example.com");
-    await expect(signInWithGoogle("careful@example.com", { verified: false })).rejects.toThrow();
-    expect(await providers(owner.id)).toEqual(["credential"]);
-    expect((await signIn("careful@example.com")).user.id).toBe(owner.id);
-  });
-
-  it("keeps a password on an address that was proven", async () => {
-    const { user: owner } = await signUp("owner@example.com");
-    await db.update(user).set({ emailVerified: true }).where(eq(user.id, owner.id));
-    await signInWithGoogle("owner@example.com");
-    expect(await providers(owner.id)).toEqual(["credential", "google"]);
-    expect((await signIn("owner@example.com")).user.id).toBe(owner.id);
+  expect(location).toBe("/join/abc?from=chat");
+  const here = await auth.api.getSession({ headers: new Headers({ cookie }) });
+  expect(here?.user).toMatchObject({ name: "Sam", email: "sam@example.com", emailVerified: true });
+  // A second visit does not go away again.
+  await expect(visitSignIn("/app", cookie)).rejects.toMatchObject({
+    digest: expect.stringContaining(";/app;"),
   });
 });
 
-describe("limits", () => {
-  const wrong = { email: "nobody@example.com", password: "wrong password" };
+it("finds the same person again, also after they made a new account there", async () => {
+  await signIn();
+  await signIn();
+  person.sub = "eslee-2";
+  await signIn();
+  expect(await people()).toHaveLength(1);
+});
 
-  it("counts tries from one address, also when they arrive together", async () => {
-    const tries = await Promise.all(
-      Array.from({ length: 60 }, () => post("/sign-in/email", wrong, "203.0.113.9")),
-    );
-    const statuses = tries.map((response) => response.status);
-    expect(statuses.filter((status) => status === 401)).toHaveLength(20);
-    expect(statuses.filter((status) => status === 429)).toHaveLength(40);
-    // Somebody else is not held up by it.
-    expect((await post("/sign-in/email", wrong, "203.0.113.10")).status).toBe(401);
-  });
+it("keeps the groups of somebody who used Google here before", async () => {
+  await db
+    .insert(user)
+    .values({ id: "sam", name: "Sam", email: "sam@example.com", emailVerified: true });
+  await db
+    .insert(account)
+    .values({ id: "g", accountId: "google-1", providerId: "google", userId: "sam" });
+  await signIn();
+  expect((await people()).map(({ id }) => id)).toEqual(["sam"]);
+});
 
-  it("starts again after five minutes", async () => {
-    const from = "203.0.113.11";
-    for (let count = 0; count < 20; count++) await post("/sign-in/email", wrong, from);
-    expect((await post("/sign-in/email", wrong, from)).status).toBe(429);
-    const later = Date.now() + 301_000;
-    const clock = vi.spyOn(Date, "now").mockReturnValue(later);
-    expect((await post("/sign-in/email", wrong, from)).status).toBe(401);
-    clock.mockRestore();
+it("shuts out whoever took an address before its owner signed in", async () => {
+  await db.insert(user).values({ id: "sam", name: "Squatter", email: "sam@example.com" });
+  await db.insert(account).values({
+    id: "p",
+    accountId: "sam",
+    providerId: "credential",
+    userId: "sam",
+    password: "hash",
   });
+  const expiresAt = new Date(Date.now() + 1e9);
+  await db.insert(session).values({ id: "s", token: "old", userId: "sam", expiresAt });
+  const { cookie } = await signIn();
+  const accounts = await db.select().from(account).where(eq(account.userId, "sam"));
+  expect(accounts.map(({ providerId }) => providerId)).toEqual(["eslee"]);
+  const sessions = await db.select().from(session);
+  expect(sessions).toHaveLength(1);
+  expect(cookie).toContain(sessions[0]?.token);
+});
 
-  it("keeps a name to sixty characters, wherever it comes from", async () => {
-    await signUp("long@example.com", ` ${"a".repeat(100_000)}`);
-    expect((await userWith("long@example.com"))?.name).toBe("a".repeat(60));
-    await signInWithGoogle("google-long@example.com", { name: "b".repeat(200) });
-    expect((await userWith("google-long@example.com"))?.name).toBe("b".repeat(60));
-    await signUp("blank@example.com", "   ");
-    expect((await userWith("blank@example.com"))?.name).toBe("blank");
-  });
+it("has no other way in", async () => {
+  const post = async (path: string, body: object) => {
+    const headers = { "content-type": "application/json", origin: SITE };
+    const request = { method: "POST", headers, body: JSON.stringify(body) };
+    return (await auth.handler(new Request(`${SITE}/api/auth${path}`, request))).status;
+  };
+  const claims = Buffer.from(JSON.stringify(person)).toString("base64url");
+  const idToken = { token: `e30.${claims}.signature` };
+  const password = "correct horse battery";
+  expect(await post("/sign-in/social", { provider: "eslee", idToken })).toBe(404);
+  expect(await post("/sign-up/email", { name: "x", email: "x@example.com", password })).toBe(400);
+  expect(await post("/update-user", { name: "x" })).toBe(404);
+  expect(await people()).toEqual([]);
+});
 
-  it("changes a name only through Even, which also changes it in the groups", async () => {
-    expect((await post("/update-user", { name: "x" }, "203.0.113.12")).status).toBe(404);
-  });
+it("does not take an address that nobody proved", async () => {
+  await signIn();
+  Object.assign(person, { sub: "eslee-2", email_verified: false });
+  expect((await signIn()).location).toContain("/sign-in/failed?next=%2Fapp&error=");
+});
+
+it("sends people to the page for it when a sign-in comes back without its cookie", async () => {
+  const answer = await auth.handler(new Request(`${SITE}/api/auth/callback/eslee?code=c&state=s`));
+  expect(answer.headers.get("location")).toContain("/sign-in/failed?error=");
+});
+
+it("keeps a name to sixty characters, and makes one from the address when there is none", async () => {
+  person.name = ` ${"a".repeat(1000)}`;
+  await signIn();
+  Object.assign(person, { sub: "eslee-2", email: "blank@example.com", name: "  " });
+  await signIn();
+  expect((await people()).map(({ name }) => name).sort()).toEqual(["a".repeat(60), "blank"]);
 });

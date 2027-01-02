@@ -35,7 +35,7 @@ DNS is a Cloudflare `CNAME` record `dateaglobe` → `2538ddd74f6c3d79.vercel-dns
 | `RATE_LIMIT_SECRET` | production, preview | sensitive | Keys the per-address daily limits; addresses are never stored |
 | `BETTER_AUTH_SECRET` | production | sensitive | Signs maintainer sessions |
 | `BETTER_AUTH_URL` | production | encrypted | `https://dateaglobe.eslee.io` |
-| `DATABASE_URL` | production | sensitive | The shared session database used by `@eslee/auth` |
+| `DATABASE_URL` | production | sensitive | The shared database, for sessions |
 | `GITHUB_CLIENT_ID_PROD`, `GITHUB_CLIENT_SECRET_PROD` | production | sensitive | The production GitHub OAuth app |
 
 `src/server/github-env.ts` picks the `_PROD` pair on Vercel production and the `_DEV` pair elsewhere. Previews have no OAuth app and no session database, so sign-in and the review queue are off there. Never print these values or commit env files; the local copies live in the git-ignored `.env.github`, `.env` and `apps/date-a-globe/.env.local`.

@@ -3,7 +3,7 @@ import { type NextRequest, NextResponse } from "next/server";
 
 /**
  * Sends people who are signed in from the front page to their groups, and everyone else from
- * the app to the sign-in page. This only looks for a cookie, which anybody can make up: pages
+ * the app to the sign-in. This only looks for a cookie, which anybody can make up: pages
  * and procedures check the session itself.
  */
 export function middleware(request: NextRequest) {

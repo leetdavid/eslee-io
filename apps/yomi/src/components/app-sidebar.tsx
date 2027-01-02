@@ -1,5 +1,6 @@
 "use client";
 
+import { authClient } from "@eslee/auth/client";
 import { BookOpen, FileText, Languages, Settings } from "lucide-react";
 import Link from "next/link";
 import { NavMain } from "@/components/nav-main";
@@ -16,7 +17,6 @@ import {
   useSidebar,
 } from "@/components/ui/sidebar";
 import { YomiLogo } from "@/components/yomi-logo";
-import { useSession } from "@/lib/auth-client";
 
 const data = {
   navMain: [
@@ -51,7 +51,7 @@ const data = {
 };
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  const { data: session } = useSession();
+  const { data: session } = authClient.useSession();
   const { isMobile, setOpenMobile } = useSidebar();
 
   const user = {

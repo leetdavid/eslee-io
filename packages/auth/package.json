@@ -11,37 +11,24 @@
     "./client": {
       "types": "./dist/client.d.ts",
       "default": "./src/client.ts"
-    },
-    "./options": {
-      "types": "./dist/options.d.ts",
-      "default": "./src/options.ts"
-    },
-    "./unproven-password": {
-      "types": "./dist/unproven-password.d.ts",
-      "default": "./src/unproven-password.ts"
-    },
-    "./env": "./src/env.ts"
+    }
   },
   "license": "MIT",
   "scripts": {
     "build": "tsc",
     "clean": "git clean -xdf .cache .turbo dist node_modules",
     "dev": "tsc",
-    "with-env": "dotenv -e ../../.env --",
     "typecheck": "tsc --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
     "@eslee/db": "workspace:*",
-    "@t3-oss/env-nextjs": "^0.11.1",
     "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
-    "next": "catalog:",
-    "zod": "catalog:"
+    "react": "catalog:react19"
   },
   "devDependencies": {
     "@eslee/tsconfig": "workspace:*",
     "@types/node": "catalog:node",
-    "dotenv-cli": "catalog:",
     "typescript": "catalog:"
   }
 }

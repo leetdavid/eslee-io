@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { Message, Slab } from "@/components/frame";
 import { JoinForm } from "@/components/join-form";
 import { Wordmark } from "@/components/mark";
-import { ButtonLink } from "@/components/ui";
+import { ButtonLink, SignInLink } from "@/components/ui";
 import { currentUser } from "@/server/session";
 import { ApiProvider } from "@/trpc/react";
 import { api } from "@/trpc/server";
@@ -56,12 +56,7 @@ export default async function Join({ params }: { params: Promise<{ token: string
             title="Sign in to join"
             text="You see every expense in the group, and everyone in it sees what you add."
           >
-            <ButtonLink href={`/sign-in?${new URLSearchParams({ next: path, create: "" })}`}>
-              Create an account
-            </ButtonLink>
-            <ButtonLink tone="quiet" href={`/sign-in?${new URLSearchParams({ next: path })}`}>
-              Sign in
-            </ButtonLink>
+            <SignInLink next={path}>Sign in</SignInLink>
           </Message>
         )}
         {invite && user && (

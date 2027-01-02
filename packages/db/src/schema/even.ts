@@ -177,12 +177,3 @@ export const EvenChange = pgTable(
     ),
   ],
 );
-
-/** Sign-in attempts are counted here, because serverless functions share no memory. */
-export const EvenRateLimit = pgTable("even_rate_limit", {
-  // Better Auth's name for one address and one path.
-  key: text("key").primaryKey(),
-  count: integer("count").notNull(),
-  // When the first of them arrived, in milliseconds.
-  startedAt: bigint("started_at", { mode: "number" }).notNull(),
-});

@@ -10,7 +10,7 @@ Each app signed people in by itself, with its own Google client settings and its
 
 `auth.eslee.io` is the only place where people sign in. It is an OpenID Connect provider, built with Better Auth and its OAuth provider plugin. An app sends people there and gets them back with a code, which its server exchanges for the person's address and name.
 
-- **Two ways in: Google, and a code by email.** Both prove the address. There are no passwords.
+- **Two ways in: Google, and a code by email.** Both prove the address. For an address that is not at Gmail or Google Workspace, Google says that somebody proved it once, maybe not its owner of today. There are no passwords.
 - **Each app keeps its own people, sessions and data** in its own database. It finds a person by their verified address the first time, and by their account after that.
 - **The apps have no secret.** PKCE ties each code to the browser that asked for it, and a code only goes to an address in `src/lib/apps.ts`. A secret would add a value to keep in two places for every app, and would not stop any attack that these two leave open.
 - **Nobody is asked for consent,** because every app is ours.

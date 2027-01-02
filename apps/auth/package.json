@@ -14,18 +14,20 @@
     "with-env": "dotenv -e .env.local --"
   },
   "dependencies": {
-    "@better-auth/oauth-provider": "1.7.32",
+    "@better-auth/oauth-provider": "^1.7.32",
     "@eslee/db": "workspace:*",
-    "better-auth": "1.7.32",
+    "better-auth": "catalog:",
     "drizzle-orm": "catalog:",
     "next": "catalog:",
     "postgres": "catalog:",
     "react": "catalog:react19",
     "react-dom": "catalog:react19",
-    "server-only": "0.0.1"
+    "server-only": "0.0.1",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.5.8",
+    "@eslee/auth": "workspace:*",
     "@eslee/tsconfig": "workspace:*",
     "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:node",

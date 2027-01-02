@@ -1,5 +1,7 @@
 import { createHash, randomBytes } from "node:crypto";
 import { codeCount, rateLimit, session, user, verification } from "@eslee/db/auth-server";
+import { betterAuth } from "better-auth";
+import { memoryAdapter } from "better-auth/adapters/memory";
 import { NextRequest } from "next/server";
 import { afterEach, beforeAll, beforeEach, expect, test, vi } from "vitest";
 import { GET, POST } from "@/app/api/auth/[...all]/route";
@@ -46,6 +48,7 @@ beforeEach(async () => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+  vi.unstubAllEnvs();
   vi.restoreAllMocks();
   vi.useRealTimers();
 });
@@ -205,6 +208,31 @@ test("Google and a code for the same address lead to one account", async () => {
   expect(await db.select().from(user)).toHaveLength(1);
 });
 
+test("an app that uses @eslee/auth gets a person from here", async () => {
+  const browser = open();
+  await signIn(browser, "theo@example.com");
+  // From here on, this is the server of Yomi. It reaches this one over the network.
+  vi.stubEnv("NODE_ENV", "production");
+  vi.stubEnv("BETTER_AUTH_URL", "https://yomi.eslee.io");
+  vi.stubGlobal("fetch", (url: URL, init: RequestInit) => auth.handler(new Request(url, init)));
+  const { esleeSignIn, startSignIn } = await import("@eslee/auth");
+  const tables = { user: [], session: [], account: [], verification: [] };
+  const yomi = betterAuth({ database: memoryAdapter(tables), plugins: [esleeSignIn("yomi")] });
+
+  const away = await startSignIn(yomi, { next: "/clips", failed: "/login?failed" });
+  const { location } = await browser(away.headers.get("location") ?? "");
+  const back = await yomi.handler(
+    new Request(location ?? "", { headers: { cookie: away.headers.getSetCookie().join("; ") } }),
+  );
+  expect(back.headers.get("location")).toBe("/clips");
+  const [person] = await db.select().from(user);
+  expect(tables).toMatchObject({
+    user: [{ email: "theo@example.com", emailVerified: true, name: "theo" }],
+    account: [{ providerId: "eslee", accountId: person?.id }],
+    session: [{}],
+  });
+});
+
 test("a signed-in person goes straight back to the app", async () => {
   const browser = open();
   await signIn(browser, "theo@example.com");
@@ -331,6 +359,14 @@ test.each([
     }),
   );
   expect(answers.filter((isOver) => !isOver)).toHaveLength(max);
+});
+
+test("something that is not an address does not count as an email", async () => {
+  for (const email of ["theo@example", "", `${"a".repeat(5000)}@example.com`]) {
+    const answer = await askFrom("203.0.113.1", email);
+    expect(answer).toMatchObject({ status: 400, data: { code: "INVALID_EMAIL" } });
+  }
+  expect(await db.select().from(codeCount)).toHaveLength(0);
 });
 
 test("a code is only for signing in", async () => {

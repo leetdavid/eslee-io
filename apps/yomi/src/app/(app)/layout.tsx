@@ -1,11 +1,16 @@
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
 import { AppSidebar } from "@/components/app-sidebar";
 import { CommandMenu } from "@/components/command-menu";
 import { SiteHeader } from "@/components/site-header";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { VoiceChatButton } from "@/components/voice-chat/voice-chat-button";
+import { auth } from "@/server/auth";
 import { TRPCReactProvider } from "@/trpc/react";
 
-export default function AppLayout({ children }: { children: React.ReactNode }) {
+export default async function AppLayout({ children }: { children: React.ReactNode }) {
+  // The middleware only looks for a cookie, and its session can be over.
+  if (!(await auth.api.getSession({ headers: await headers() }))) redirect("/login");
   return (
     <TRPCReactProvider>
       <SidebarProvider
