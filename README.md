@@ -60,6 +60,10 @@ Minimal bilingual map of Sushiro Hong Kong queue status. It uses a Next.js-cache
 
 Splits costs between groups of people. It has its own PostgreSQL database and its own accounts. `apps/even/docs/deployment.md` says what it runs on and how to run it locally.
 
+### auth - [auth.eslee.io](https://auth.eslee.io)
+
+The one place where people sign in to the apps, with Google or a code by email. It is an OpenID Connect provider with its own PostgreSQL database. `apps/auth/docs/deployment.md` says what it runs on, how to run it locally and how to add an app.
+
 ### auth-proxy (unused)
 Nitro server that proxies OAuth requests in preview deployments.
 

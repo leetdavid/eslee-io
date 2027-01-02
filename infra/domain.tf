@@ -28,6 +28,10 @@ locals {
       name    = "dateaglobe.eslee.io"
       content = "2538ddd74f6c3d79.vercel-dns-017.com."
     }
+    auth = {
+      name    = "auth.eslee.io"
+      content = "221fc97995ee0fa6.vercel-dns-017.com."
+    }
   }
 }
 

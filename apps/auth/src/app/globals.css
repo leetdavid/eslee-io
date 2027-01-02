@@ -1,0 +1,51 @@
+@import "tailwindcss";
+
+:root {
+  --ground: #ffffff;
+  --ink: #0a0a0a;
+  --muted: #666666;
+  --line: #e5e5e5;
+  --edge: #858585;
+  --danger: #c10007;
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --ground: #0a0a0a;
+    --ink: #fafafa;
+    --muted: #a1a1a1;
+    --line: #2a2a2a;
+    --edge: #6f6f6f;
+    --danger: #ff8080;
+  }
+}
+
+@theme inline {
+  --color-ground: var(--ground);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-danger: var(--danger);
+  --radius-control: 10px;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-ground font-sans text-ink antialiased;
+  }
+  button,
+  summary,
+  a {
+    @apply cursor-pointer;
+  }
+  :disabled {
+    @apply cursor-default;
+  }
+  :focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
+  }
+}
