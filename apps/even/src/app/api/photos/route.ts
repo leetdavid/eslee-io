@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { DID_NOT_UPLOAD, MAX_PHOTO_BYTES, MAX_TILE_BYTES } from "@/lib/photos";
+import { MAX_PHOTO_BYTES, MAX_TILE_BYTES } from "@/lib/photos";
 import { getDatabase } from "@/server/database";
 import { findMembership } from "@/server/members";
 import { photoStore } from "@/server/photo-store";
@@ -22,10 +22,10 @@ export async function POST(request: Request) {
   if (!isFromHere(request)) return new Response("Forbidden", { status: 403 });
   const user = await userFrom(request.headers);
   if (!user) return refuse(401, "Sign in first.");
-  // The length is checked before a byte is read, so a request has to say it.
-  const length = request.headers.get("content-length");
-  if (length === null) return refuse(411, DID_NOT_UPLOAD);
-  if (Number(length) > MAX_BODY) return refuse(413, "That photo is too big.");
+  // Checked before a byte is read. A request that gives no length is read, and the host's own
+  // limit on a request (4.5 MB on Vercel) is what stops a large one.
+  if (Number(request.headers.get("content-length")) > MAX_BODY)
+    return refuse(413, "That photo is too big.");
 
   const form = await request.formData().catch(() => null);
   const groupId = z.uuid().safeParse(form?.get("groupId"));

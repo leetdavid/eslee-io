@@ -97,6 +97,8 @@ describe("the address that takes a photo", () => {
     expect(await world.db.select().from(EvenPhoto).where(eq(EvenPhoto.id, id))).toMatchObject([
       { groupId, entryId: null },
     ]);
+    // A host can pass a request on without its length.
+    expect((await send("Ann", { length: null })).status).toBe(200);
   });
 
   it("takes nothing from anybody else, or from another site", async () => {
@@ -126,12 +128,6 @@ describe("the address that takes a photo", () => {
     }
     const long = await send("Ann", { headers: { "content-length": "5000000" } });
     expect([long.status, await messageOf(long)]).toEqual([413, "That photo is too big."]);
-    // Even reads nothing of a request that does not say how long it is.
-    const unsaid = await send("Ann", { length: null });
-    expect([unsaid.status, await messageOf(unsaid)]).toEqual([
-      411,
-      "That photo did not upload. Try again or remove it.",
-    ]);
     const big = await send("Ann", { photo: jpeg(MAX_PHOTO_BYTES + 1) });
     expect([big.status, await messageOf(big)]).toEqual([400, "That photo is too big."]);
     expect(world.store.files.size).toBe(before);
