@@ -169,6 +169,32 @@ jobs:
       - name: Test money, access and sign-in rules
         run: pnpm --filter @eslee/even test
 
+  auth-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: auth_ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres -d auth_ci"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      AUTH_DATABASE_URL: postgres://postgres:postgres@localhost:5432/auth_ci
+    steps:
+      - uses: actions/checkout@v6
+      - uses: ./tooling/github/setup
+      - name: Apply migrations and verify reruns
+        run: |
+          pnpm --filter @eslee/auth-server db:migrate
+          pnpm --filter @eslee/auth-server db:migrate
+      - name: Test sign-in, the way back to the apps, and the limits
+        run: pnpm --filter @eslee/auth-server test
+
   railway-infrastructure:
     needs: [lint, format, typecheck, sushiro-tests]
     if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
