@@ -51,14 +51,27 @@ function jpeg(size = 16, fill = 0) {
 }
 
 type Bytes = Uint8Array<ArrayBuffer>;
-type Sent = { photo?: Bytes | null; tile?: Bytes; headers?: Record<string, string> };
+type Sent = {
+  photo?: Bytes | null;
+  tile?: Bytes;
+  headers?: Record<string, string>;
+  length?: null;
+};
 
 function send(cookie: string | null, over: Sent = {}) {
   const form = new FormData();
   form.set("groupId", groupId);
   if (over.photo !== null) form.set("photo", new Blob([over.photo ?? jpeg(16, 1)]));
   form.set("tile", new Blob([over.tile ?? jpeg(16, 2)]));
-  const headers = { host: "localhost:3013", origin: HERE, cookie: cookie ?? "", ...over.headers };
+  const headers = new Headers({
+    host: "localhost:3013",
+    origin: HERE,
+    cookie: cookie ?? "",
+    // A browser says how long its request is. A request made here does not.
+    "content-length": "1000",
+    ...over.headers,
+  });
+  if (over.length === null) headers.delete("content-length");
   return POST(new Request(`${HERE}/api/photos`, { method: "POST", body: form, headers }));
 }
 
@@ -113,6 +126,12 @@ describe("the address that takes a photo", () => {
     }
     const long = await send("Ann", { headers: { "content-length": "5000000" } });
     expect([long.status, await messageOf(long)]).toEqual([413, "That photo is too big."]);
+    // Even reads nothing of a request that does not say how long it is.
+    const unsaid = await send("Ann", { length: null });
+    expect([unsaid.status, await messageOf(unsaid)]).toEqual([
+      411,
+      "That photo did not upload. Try again or remove it.",
+    ]);
     const big = await send("Ann", { photo: jpeg(MAX_PHOTO_BYTES + 1) });
     expect([big.status, await messageOf(big)]).toEqual([400, "That photo is too big."]);
     expect(world.store.files.size).toBe(before);

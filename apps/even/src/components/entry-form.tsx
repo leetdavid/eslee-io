@@ -185,7 +185,8 @@ export function EntryForm(props: {
       note,
       payers,
       split,
-      photos: photos.flatMap(({ id }) => (id ? [id] : [])),
+      // A form with no place for photos says nothing about them, so the expense keeps its own.
+      ...(takesPhotos && { photos: photos.flatMap(({ id }) => (id ? [id] : [])) }),
     };
     if (entry) change.mutate({ groupId, entryId: id, version: entry.version, entry: input });
     else add.mutate({ groupId, entryId: id, entry: input });

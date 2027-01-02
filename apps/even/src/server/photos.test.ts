@@ -5,7 +5,7 @@ import { changeText } from "@/lib/changes-text";
 import { MAX_PHOTO_BYTES } from "@/lib/photos";
 import { findMembership } from "@/server/members";
 import type { PhotoStore } from "@/server/photo-store";
-import { addPhoto, dropFiles, readPhoto } from "@/server/photos";
+import { addPhoto, canSeePhoto, dropFiles, fileOf } from "@/server/photos";
 import { createCaller } from "@/server/router";
 import { type Account, expense, makeGroup, newId, openWorld, type World } from "../../test/world";
 
@@ -55,8 +55,10 @@ async function trip() {
   return { ...group, ben, dinner };
 }
 
-const read = (account: Account, id: string) =>
-  readPhoto(world.db, world.store, account.id, id, "full");
+/** What the address of a photo gives this account: the file, or nothing outside its group. */
+const read = async (account: Account, id: string, size: "full" | "tile" = "full") =>
+  ((await canSeePhoto(world.db, account.id, id)) && world.store.files.get(fileOf(id, size))) ||
+  null;
 const filesOf = (id: string) => [world.store.files.has(id), world.store.files.has(`${id}-tile`)];
 
 describe("photos", () => {
@@ -69,9 +71,7 @@ describe("photos", () => {
     expect(entry.photos.map(({ id }) => id)).toEqual(photos);
     expect(entry.photos[0]?.memberId).toBe(idOf("Ann"));
     expect(await read(ben, photos[0] as string)).toEqual(jpeg());
-    expect(
-      await readPhoto(world.db, world.store, ben.id, photos[0] as string, "tile"),
-    ).not.toBeNull();
+    expect(await read(ben, photos[0] as string, "tile")).not.toBeNull();
   });
 
   it("takes five photos and refuses a sixth", async () => {
@@ -285,6 +285,38 @@ describe("photos", () => {
     expect(await world.db.select().from(EvenPhoto)).toHaveLength(before.rows);
   });
 
+  it("has the row of a photo before its files, and no photo of a group that went meanwhile", async () => {
+    const { groupId } = await trip();
+    const rows: number[] = [];
+    const watching: PhotoStore = {
+      ...world.store,
+      async put(name, bytes) {
+        rows.push((await rowsOf([name.replace("-tile", "")])).length);
+        await world.store.put(name, bytes);
+      },
+    };
+    const photo = await pick(ann, groupId, watching);
+    expect(rows).toEqual([1, 1]);
+    expect(filesOf(photo)).toEqual([true, true]);
+
+    // Ann deletes the group while a photo of hers is on its way to the bucket.
+    const before = world.store.files.size - 2;
+    const slow: PhotoStore = {
+      ...world.store,
+      async put(name, bytes) {
+        if (!name.endsWith("-tile")) await ann.api.group.delete({ groupId });
+        await world.store.put(name, bytes);
+      },
+    };
+    await expect(pick(ann, groupId, slow)).rejects.toThrow(
+      "That photo did not upload. Try again or remove it.",
+    );
+    expect(world.store.files.size).toBe(before);
+    expect(await world.db.select().from(EvenPhoto).where(eq(EvenPhoto.groupId, groupId))).toEqual(
+      [],
+    );
+  });
+
   it("deletes files 20 at a time, and goes on past one that fails", async () => {
     const files = new Set(
       Array.from({ length: 45 }, () => newId()).flatMap((id) => [id, `${id}-tile`]),
@@ -308,6 +340,26 @@ describe("photos", () => {
     expect(most).toBe(20);
     expect([...files]).toEqual([stuck]);
     expect(log).toHaveBeenCalledWith("Even could not delete these files of photos", [stuck]);
+    log.mockRestore();
+  });
+
+  it("stops asking a bucket that deletes nothing", async () => {
+    const ids = Array.from({ length: 45 }, () => newId());
+    let asked = 0;
+    const down: PhotoStore = {
+      ...world.store,
+      async delete() {
+        asked++;
+        throw new Error("The bucket is down");
+      },
+    };
+    const log = vi.spyOn(console, "error").mockImplementation(() => {});
+    await dropFiles(down, ids);
+    expect(asked).toBe(20);
+    expect(log).toHaveBeenCalledWith(
+      "Even could not delete these files of photos",
+      ids.flatMap((id) => [id, `${id}-tile`]),
+    );
     log.mockRestore();
   });
 

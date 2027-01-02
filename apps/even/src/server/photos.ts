@@ -4,7 +4,7 @@ import { randomUUID } from "node:crypto";
 import { EvenMember, EvenPhoto } from "@eslee/db/even";
 import { TRPCError } from "@trpc/server";
 import { and, asc, desc, eq, inArray, isNull, lt } from "drizzle-orm";
-import { MAX_PHOTO_BYTES, MAX_TILE_BYTES } from "@/lib/photos";
+import { DID_NOT_UPLOAD, MAX_PHOTO_BYTES, MAX_TILE_BYTES } from "@/lib/photos";
 import type { Database } from "@/server/database";
 import type { Me } from "@/server/members";
 import type { Bytes, PhotoStore } from "@/server/photo-store";
@@ -40,6 +40,8 @@ export async function addPhoto(
     throw new PhotoError("That photo is too big.");
   await sweep(db, store, me);
   const id = randomUUID();
+  // The row comes first. If Even stops half way, the sweep finds the photo and its files.
+  await db.insert(EvenPhoto).values({ id, groupId: me.groupId, memberId: me.id });
   try {
     // Both are waited for, so that a failure leaves no file still on its way.
     const puts = await Promise.allSettled([
@@ -47,8 +49,11 @@ export async function addPhoto(
       store.put(fileOf(id, "tile"), tile),
     ]);
     for (const put of puts) if (put.status === "rejected") throw put.reason;
-    await db.insert(EvenPhoto).values({ id, groupId: me.groupId, memberId: me.id });
+    // The group can have gone meanwhile, and the row with it, before the files were there.
+    const kept = await db.select({ id: EvenPhoto.id }).from(EvenPhoto).where(eq(EvenPhoto.id, id));
+    if (kept.length === 0) throw new PhotoError(DID_NOT_UPLOAD);
   } catch (error) {
+    await db.delete(EvenPhoto).where(eq(EvenPhoto.id, id));
     await dropFiles(store, [id]);
     throw error;
   }
@@ -103,17 +108,6 @@ export async function canSeePhoto(db: Database, userId: string, id: string): Pro
     )
     .where(eq(EvenPhoto.id, id));
   return photo !== undefined;
-}
-
-/** The file, for somebody in the photo's group. Anybody else gets what a missing photo gets. */
-export async function readPhoto(
-  db: Database,
-  store: PhotoStore,
-  userId: string,
-  id: string,
-  size: "full" | "tile",
-): Promise<BodyInit | null> {
-  return (await canSeePhoto(db, userId, id)) ? store.get(fileOf(id, size)) : null;
 }
 
 /** The photos of an expense, in the order they were added. */
@@ -196,7 +190,13 @@ export async function dropFiles(store: PhotoStore | null, ids: string[]) {
   for (let from = 0; from < names.length; from += AT_ONCE) {
     const batch = names.slice(from, from + AT_ONCE);
     const results = await Promise.allSettled(batch.map((name) => store.delete(name)));
-    failed.push(...batch.filter((_, index) => results[index]?.status === "rejected"));
+    const lost = batch.filter((_, index) => results[index]?.status === "rejected");
+    failed.push(...lost);
+    // A bucket that deleted none of these will not delete the rest, and somebody is waiting.
+    if (lost.length === batch.length) {
+      failed.push(...names.slice(from + AT_ONCE));
+      break;
+    }
   }
   if (failed.length > 0) console.error("Even could not delete these files of photos", failed);
 }

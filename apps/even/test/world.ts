@@ -2,8 +2,23 @@ import { randomUUID } from "node:crypto";
 import { user } from "@eslee/db/auth-schema";
 import type { EntryInput } from "@/lib/entry-input";
 import { type Database, openPglite } from "@/server/database";
-import { memoryStore } from "@/server/photo-store";
+import type { Bytes, PhotoStore } from "@/server/photo-store";
 import { createCaller } from "@/server/router";
+
+/** Files of photos kept in memory. `files` is what is in it. */
+function memoryStore(): PhotoStore & { files: Map<string, Bytes> } {
+  const files = new Map<string, Bytes>();
+  return {
+    files,
+    async put(name, bytes) {
+      files.set(name, bytes);
+    },
+    get: async (name) => files.get(name) ?? null,
+    async delete(name) {
+      files.delete(name);
+    },
+  };
+}
 
 /** An empty database with people who have accounts, for tests. */
 export async function openWorld() {

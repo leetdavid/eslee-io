@@ -16,6 +16,8 @@ const server = createServer((request, response) => {
     seen.set(`${request.method} ${name}`, { method: request.method, headers: request.headers });
     const answer = (status: number, body?: Buffer | string) => response.writeHead(status).end(body);
     if (name.includes("broken")) return answer(500, "<Error><Code>InternalError</Code></Error>");
+    // A bucket that takes the request and says nothing.
+    if (name.includes("silent")) return;
     if (request.method === "PUT") {
       // A real bucket refuses a file that arrives in pieces, with no length.
       if (!request.headers["content-length"]) return answer(411);
@@ -92,5 +94,28 @@ describe("the photo bucket", () => {
     );
     await expect(store.get("broken")).rejects.toThrow("The photo bucket answered 500 to GET");
     await expect(store.delete("broken")).rejects.toThrow("The photo bucket answered 500 to DELETE");
+  });
+
+  it("waits 10 seconds for a bucket that says nothing, and 30 for a file on its way up", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const calls = {
+      GET: () => store.get("silent"),
+      DELETE: () => store.delete("silent"),
+      PUT: () => store.put("silent", bytes(10)),
+    };
+    for (const [method, call] of Object.entries(calls)) {
+      let problem: unknown;
+      call().catch((error: unknown) => {
+        problem = error;
+      });
+      await vi.waitFor(() => expect(seen.has(`${method} /silent`)).toBe(true));
+      await vi.advanceTimersByTimeAsync(method === "PUT" ? 29_000 : 9_000);
+      expect(problem).toBeUndefined();
+      await vi.advanceTimersByTimeAsync(1_000);
+      await vi.waitFor(() =>
+        expect(problem).toEqual(new Error(`The photo bucket did not answer ${method} in time`)),
+      );
+    }
+    vi.useRealTimers();
   });
 });

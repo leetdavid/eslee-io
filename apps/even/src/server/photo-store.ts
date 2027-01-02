@@ -16,6 +16,9 @@ export type PhotoStore = {
   delete(name: string): Promise<void>;
 };
 
+/** How long the bucket has to answer, in milliseconds. A file on its way up takes the longest. */
+const ANSWER_TIME = { GET: 10_000, DELETE: 10_000, PUT: 30_000 };
+
 type Bucket = {
   endpoint: string;
   name: string;
@@ -39,12 +42,18 @@ export function bucketStore(bucket: Bucket): PhotoStore {
     // built around them would leave in pieces with no length, which a bucket refuses.
     const headers = body && { "content-type": "image/jpeg" };
     const signed = await client.sign(address(name), { method, headers });
+    // A bucket that says nothing must not keep an expense waiting. The limit ends when the
+    // answer starts: a photo on its way to a slow phone takes as long as it takes.
+    const limit = new AbortController();
+    const late = new Error(`The photo bucket did not answer ${method} in time`);
+    const timer = setTimeout(() => limit.abort(late), ANSWER_TIME[method]);
     const response = await fetch(signed.url, {
       method,
       headers: signed.headers,
       body,
       cache: "no-store",
-    });
+      signal: limit.signal,
+    }).finally(() => clearTimeout(timer));
     const isMissing = response.status === 404 && method !== "PUT";
     if (!response.ok && !isMissing)
       throw new Error(`The photo bucket answered ${response.status} to ${method}`);
@@ -75,21 +84,6 @@ function diskStore(directory: string): PhotoStore {
     },
     get: (name) => readFile(join(directory, name)).catch(() => null),
     delete: (name) => rm(join(directory, name), { force: true }),
-  };
-}
-
-/** Kept in memory, for tests. `files` is what is in it. */
-export function memoryStore(): PhotoStore & { files: Map<string, Bytes> } {
-  const files = new Map<string, Bytes>();
-  return {
-    files,
-    async put(name, bytes) {
-      files.set(name, bytes);
-    },
-    get: async (name) => files.get(name) ?? null,
-    async delete(name) {
-      files.delete(name);
-    },
   };
 }
 
