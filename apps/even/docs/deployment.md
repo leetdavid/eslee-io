@@ -56,7 +56,7 @@ Wait until the new app has been in use for some days, because these steps end th
 
 ## Photos
 
-A photo is a row in `even_photo` and two JPEG files in the bucket, named after the row's id: `<id>` and `<id>-tile`, the small copy that lists show. The browser makes both files before it sends them, so no file is longer than 2000 pixels or carries what a phone writes into a photo. The bucket is private. Even reads and writes it for people, through `/api/photos`, and checks on every request that the person is in the photo's group.
+A photo is a row in `even_photo` and two JPEG files in the bucket, named after the row's id: `<id>` and `<id>-tile`, the small copy that lists show. The browser makes both files before it sends them, so a photo from Even's own form is no longer than 2000 pixels and carries nothing that a phone writes into a photo. Even checks the size and the kind of a file, and does not draw it again: somebody in the group who sends a request by hand can store a JPEG as it is. The bucket is private. Even reads and writes it for people, through `/api/photos`, and checks on every request that the person is in the photo's group.
 
 `railway bucket -b even-photos -e production credentials --json` shows the bucket's endpoint, name and two keys. Send each value straight into `vercel env add`, so none is printed. Even puts the bucket's name in front of the endpoint's host, which is Railway's URL style for buckets made since that became its default; the `urlStyle` in that output has to be `virtual`.
 

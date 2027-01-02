@@ -11,7 +11,7 @@ An expense takes up to five photos, mostly of receipts. A receipt shows what som
 The files are in `even-photos`, a private Railway bucket in Even's own Railway project, next to its database. A photo is a row in the database and two JPEG files in the bucket.
 
 - **Nobody gets an address of the bucket.** The browser sends a photo to `/api/photos` and reads it from there. On every request Even checks that the person is in the photo's group. Somebody who is not gets the same answer as for no photo.
-- **The browser shrinks a photo before it sends it.** So a photo fits in one request to a Vercel function, and no file carries what a phone writes into a photo, such as the place it was taken.
+- **The browser shrinks a photo before it sends it.** So a photo fits in one request to a Vercel function, and a photo from Even's own form carries nothing that a phone writes into it, such as the place it was taken. Even does not draw a photo again on the server. Somebody in the group who sends a request by hand can store a JPEG as it is.
 - **Without the bucket's four variables Even has no photos,** and everything else works.
 
 ## Alternatives
